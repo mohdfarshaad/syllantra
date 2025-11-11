@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users } from "lucide-react";
 
-export const UsersPage = () => (
+function UsersPage() {
   <div className="space-y-6">
     <div className="flex justify-between items-center">
       <h1 className="text-3xl font-bold">Users</h1>
@@ -87,5 +87,7 @@ export const UsersPage = () => (
         </table>
       </CardContent>
     </Card>
-  </div>
-);
+  </div>;
+}
+
+export default UsersPage;

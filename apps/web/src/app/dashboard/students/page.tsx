@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users } from "lucide-react";
 
-function page() {
+function StudentsPage() {
   return (
     <div>
       <div className="space-y-6">
@@ -55,4 +55,4 @@ function page() {
   );
 }
 
-export default page;
+export default StudentsPage;

@@ -1,6 +1,20 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, Award, BarChart, BookOpen, GraduationCap, MessageSquare, School, Video } from "lucide-react";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ArrowRight,
+  Award,
+  BarChart,
+  BookOpen,
+  GraduationCap,
+  MessageSquare,
+  School,
+  Video,
+} from "lucide-react";
 
 export const LandingPage = ({ onNavigate }) => {
   return (
@@ -12,7 +26,7 @@ export const LandingPage = ({ onNavigate }) => {
             <div className="flex items-center space-x-2">
               <GraduationCap className="h-8 w-8 text-blue-600" />
               <span className="text-xl font-bold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                EduManage
+                Cohort 360
               </span>
             </div>
             <div className="hidden md:flex space-x-8">

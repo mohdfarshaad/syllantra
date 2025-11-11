@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Input } from "../../../../../../packages/ui/ui/input";
 import { Label } from "@radix-ui/react-label";
 
 function SettingsPage() {
