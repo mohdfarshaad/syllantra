@@ -5,7 +5,8 @@ import { PrismaModule } from '@/core/prisma/prisma.module';
 import { CloudinaryModule } from '@/core/cloudinary/cloudinary.module';
 
 @Module({
-  controllers: [StudentsController, PrismaModule, CloudinaryModule],
+  imports: [PrismaModule, CloudinaryModule],
+  controllers: [StudentsController],
   providers: [StudentsService],
 })
 export class StudentsModule {}

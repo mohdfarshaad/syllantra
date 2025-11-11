@@ -31,4 +31,7 @@ export class CreateStudentDto {
 
   @IsNotEmpty()
   admissionDate: Date;
+
+  @IsNotEmpty()
+  classDivisionId: string;
 }

@@ -1,5 +1,5 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
 
@@ -7,7 +7,7 @@ import { UpdateStudentDto } from './dto/update-student.dto';
 export class StudentsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findManyStudents(page: 1, limit = 10) {
+  async findManyStudents(page = 1, limit = 10) {
     const skip = (page - 1) * limit;
 
     const [students, total] = await Promise.all([
@@ -34,16 +34,14 @@ export class StudentsService {
     return await this.prisma.student.findUnique({ where: { id: studentId } });
   }
 
-  async createStudent(
-    createStudentDto: CreateStudentDto,
-    orgId: string,
-    classId: string,
-  ) {
+  async createStudent(createStudentDto: CreateStudentDto, orgId?: string) {
+    if (!orgId) {
+      throw new UnauthorizedException('User not found');
+    }
     return await this.prisma.student.create({
       data: {
         ...createStudentDto,
         organizationId: orgId,
-        classDivisionId: classId,
       },
     });
   }
