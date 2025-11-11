@@ -3,12 +3,16 @@ import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './core/auth/auth.module';
 import { PrismaModule } from './core/prisma/prisma.module';
 import { PrismaService } from './core/prisma/prisma.service';
-import { OrganizationsModule } from './core/organizations/organizations.module';
+import { OrganizationsModule } from './domains/organizations/organizations.module';
 import { APP_GUARD } from '@nestjs/core';
 import { RolesGuard } from './core/roles-permissions/role.gaurd';
 import { JwtAuthGuard } from './core/auth/guards/jwt-auth.gaurd';
 import { RolesPermissionsModule } from './core/roles-permissions/roles-persmissions.module';
 import { PermissionsGuard } from './core/roles-permissions/permissions.guard';
+import { StudentsModule } from './domains/students/students.module';
+import { ClassDivisionsModule } from './domains/class-divisions/class-divisions.module';
+import { SubjectsModule } from './domains/subjects/subjects.module';
+import { TimetableModule } from './domains/timetable/timetable.module';
 
 @Module({
   imports: [
@@ -17,6 +21,10 @@ import { PermissionsGuard } from './core/roles-permissions/permissions.guard';
     OrganizationsModule,
     PrismaModule,
     RolesPermissionsModule,
+    StudentsModule,
+    ClassDivisionsModule,
+    SubjectsModule,
+    TimetableModule,
   ],
   providers: [
     PrismaService,

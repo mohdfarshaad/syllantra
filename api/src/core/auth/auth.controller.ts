@@ -21,7 +21,7 @@ import { CurrentUser } from '../users/current-user.decorator';
 import * as client from '@prisma/client';
 import { Public } from '@/shared/decorators/public.decorator';
 
-@ApiTags('Authentication')
+@ApiTags('Authentication - Powered by JsonWebTokens')
 @Controller('auth')
 @ApiBearerAuth('JWT-auth')
 export class AuthController {

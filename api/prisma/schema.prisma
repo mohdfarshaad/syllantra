@@ -20,6 +20,11 @@ enum Role {
   TEACHER
 }
 
+enum OrgType{
+  SCHOOL
+  COLLEGE
+}
+
 enum AttendanceStatus {
   PRESENT
   ABSENT
@@ -40,8 +45,34 @@ enum ReportStatus {
 
 model Organization {
   id               String          @id @default(uuid())
-  title            String          @db.VarChar(200)
-  bio              String?         @db.VarChar(300)
+  title            String          @db.VarChar(200)        
+  type             OrgType?        @default(SCHOOL)        
+  affiliation      String?         @db.VarChar(100)        
+  registrationCode String?         @db.VarChar(100)        
+  bio              String?         @db.VarChar(300)    
+
+  // Contact Details
+  email            String?         @db.VarChar(150)
+  phone            String?         @db.VarChar(20)
+  website          String?         @db.VarChar(150)
+  address          String?         @db.VarChar(255)
+  city             String?         @db.VarChar(100)
+  state            String?         @db.VarChar(100)
+  postalCode       String?         @db.VarChar(20)
+  country          String?         @db.VarChar(100)
+
+  // Administrative Info
+  principalName    String?         @db.VarChar(100)
+  adminName        String?         @db.VarChar(100)
+  adminEmail       String?         @db.VarChar(150)
+  adminPhone       String?         @db.VarChar(20)
+
+  // Configuration
+  academicYear     String?         @db.VarChar(20)         
+  timezone         String?         @db.VarChar(50)         
+  logoUrl          String?         @db.VarChar(255)      
+
+  // Metadata
   createdAt        DateTime        @default(now()) @map("created_at")
   updatedAt        DateTime        @updatedAt @map("updated_at")
 
@@ -53,6 +84,7 @@ model Organization {
 
   @@map("organizations")
 }
+
 
 model User {
   id               String          @id @default(uuid())

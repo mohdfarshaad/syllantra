@@ -10,5 +10,5 @@ export const TeacherOnly = () => Roles(Role.Teacher);
 export const StudentOnly = () => Roles(Role.Student);
 export const ParentOnly = () => Roles(Role.Parent);
 
-export const TeacherAndStudent = () => Roles(Role.Student, Role.Teacher);
 export const AdminsOnly = () => Roles(Role.SuperAdmin, Role.OrgAdmin);
+export const OrgUsersOnly = () => Roles(Role.OrgAdmin, Role.Teacher);
