@@ -13,6 +13,7 @@ import { StudentsModule } from './domains/students/students.module';
 import { ClassDivisionsModule } from './domains/class-divisions/class-divisions.module';
 import { SubjectsModule } from './domains/subjects/subjects.module';
 import { TimetableModule } from './domains/timetable/timetable.module';
+import { AttendanceModule } from './domains/attendance/attendance.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { TimetableModule } from './domains/timetable/timetable.module';
     ClassDivisionsModule,
     SubjectsModule,
     TimetableModule,
+    AttendanceModule,
   ],
   providers: [
     PrismaService,
