@@ -29,6 +29,8 @@ import { TimetableReponseDto } from './dto/timetable-response.dto';
 import { CreateTimetableDto } from './dto/create-timetable.dto';
 import { UpdateTimetableDto } from './dto/update-timetable.dto';
 import type { TimeTable } from '@prisma/client';
+import { RequirePermissions } from '@/core/roles-permissions/permissions.guard';
+import { Permission } from '@/core/roles-permissions/permissions.enum';
 
 @UseGuards(RolesGuard, JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
@@ -39,6 +41,7 @@ export class TimetableController {
 
   @Get()
   @OrgUsersOnly()
+  @RequirePermissions(Permission.ViewTimetable)
   @ApiOperation({ summary: 'Get all Timetable with pagination' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
@@ -64,6 +67,7 @@ export class TimetableController {
   }
 
   @Get(':id')
+  @RequirePermissions(Permission.ViewTimetable)
   @OrgUsersOnly()
   @ApiOperation({ summary: 'Get a Timetable by its ID' })
   @ApiResponse({
@@ -95,6 +99,7 @@ export class TimetableController {
   }
 
   @Put(':id')
+  @RequirePermissions(Permission.UpdateTimetable)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Update a Timetable by its ID' })
   @ApiResponse({
@@ -115,6 +120,7 @@ export class TimetableController {
   }
 
   @Delete(':id')
+  @RequirePermissions(Permission.DeleteTimetable)
   @SuperAdminOnly()
   @ApiOperation({ summary: 'Delete a Timetable by its ID' })
   @ApiResponse({

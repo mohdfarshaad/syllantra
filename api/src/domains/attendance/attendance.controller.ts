@@ -31,6 +31,8 @@ import { CurrentUser } from '@/core/users/current-user.decorator';
 import type { User } from '@prisma/client';
 import { AttendanceStatus } from '@prisma/client';
 import { AttendanceResponseDto } from './dto/attendance-response.dto';
+import { RequirePermissions } from '@/core/roles-permissions/permissions.guard';
+import { Permission } from '@/core/roles-permissions/permissions.enum';
 
 @UseGuards(RolesGuard, JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
@@ -40,6 +42,7 @@ export class AttendanceController {
   constructor(private readonly attendanceService: AttendanceService) {}
 
   @Get()
+  @RequirePermissions(Permission.ViewAttendance)
   @OrgUsersOnly()
   @ApiOperation({ summary: 'Get attendance session by timetable and date' })
   @ApiQuery({ name: 'timetableId', required: true, type: String })
@@ -66,6 +69,7 @@ export class AttendanceController {
   }
 
   @Get('student/:studentId')
+  @RequirePermissions(Permission.ViewAttendance)
   @OrgUsersOnly()
   @ApiOperation({ summary: 'Get all attendance records for a student' })
   @ApiResponse({
@@ -78,6 +82,7 @@ export class AttendanceController {
   }
 
   @Post()
+  @RequirePermissions(Permission.CreateAttendance)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Mark single attendance record' })
   @ApiResponse({
@@ -97,6 +102,7 @@ export class AttendanceController {
   }
 
   @Post('bulk')
+  @RequirePermissions(Permission.CreateAttendance)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Mark attendance for multiple students' })
   @ApiResponse({
@@ -115,6 +121,7 @@ export class AttendanceController {
   }
 
   @Put(':id')
+  @RequirePermissions(Permission.UpdateOrganization)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Update attendance record' })
   @ApiResponse({
@@ -134,6 +141,7 @@ export class AttendanceController {
   }
 
   @Delete(':id')
+  @RequirePermissions(Permission.DeleteAttendance)
   @SuperAdminOnly()
   @ApiOperation({ summary: 'Delete an attendance record' })
   @ApiResponse({ status: 200, description: 'Attendance deleted successfully' })

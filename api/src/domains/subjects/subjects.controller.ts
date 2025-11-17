@@ -30,6 +30,8 @@ import { SubjectsService } from './subjects.service';
 import { SubjectResponseDto } from './dto/subject-response.dto';
 import { CreateSubjectDto } from './dto/create-subject.dto';
 import { UpdateSubjectDto } from './dto/update-subject.dto';
+import { RequirePermissions } from '@/core/roles-permissions/permissions.guard';
+import { Permission } from '@/core/roles-permissions/permissions.enum';
 
 @UseGuards(RolesGuard, JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
@@ -39,6 +41,7 @@ export class SubjectsController {
   constructor(private readonly subjectService: SubjectsService) {}
 
   @Get()
+  @RequirePermissions(Permission.ViewSubject)
   @OrgUsersOnly()
   @ApiOperation({ summary: 'Get all subjects with pagination' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -65,6 +68,7 @@ export class SubjectsController {
   }
 
   @Get(':id')
+  @RequirePermissions(Permission.ViewSubject)
   @OrgUsersOnly()
   @ApiOperation({ summary: 'Get a Subject by its ID' })
   @ApiResponse({
@@ -78,6 +82,7 @@ export class SubjectsController {
   }
 
   @Post()
+  @RequirePermissions(Permission.CreateSubject)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Create a new Subject' })
   @ApiResponse({
@@ -98,6 +103,7 @@ export class SubjectsController {
   }
 
   @Put(':id')
+  @RequirePermissions(Permission.UpdateSubject)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Update a Subject by its ID' })
   @ApiResponse({
@@ -118,6 +124,7 @@ export class SubjectsController {
   }
 
   @Delete(':id')
+  @RequirePermissions(Permission.DeleteSubject)
   @SuperAdminOnly()
   @ApiOperation({ summary: 'Delete a Subject by its ID' })
   @ApiResponse({

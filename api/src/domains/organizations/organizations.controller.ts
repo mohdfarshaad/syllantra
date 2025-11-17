@@ -34,16 +34,13 @@ import { OrganizationResponseDto } from './dto/organization-response.dto';
 
 @UseGuards(RolesGuard, JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
-@RequirePermissions(
-  Permission.ManageOrganization,
-  Permission.CreateOrganization,
-)
 @Controller('organizations')
 @ApiTags('Organization Management - Super & Org Admin Only')
 export class OrganizationsController {
   constructor(private readonly organizationsService: OrganizationsService) {}
 
   @Get()
+  @RequirePermissions(Permission.ViewOrganization)
   @SuperAdminOnly()
   @ApiOperation({ summary: 'Get all organizations with pagination' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -70,6 +67,7 @@ export class OrganizationsController {
   }
 
   @Get(':id')
+  @RequirePermissions(Permission.ViewOrganization)
   @AdminsOnly()
   @ApiOperation({ summary: 'Get a Organization by its ID' })
   @ApiResponse({
@@ -83,6 +81,7 @@ export class OrganizationsController {
   }
 
   @Post()
+  @RequirePermissions(Permission.CreateOrganization)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Create a new organization' })
   @ApiResponse({
@@ -105,6 +104,7 @@ export class OrganizationsController {
   }
 
   @Put(':id')
+  @RequirePermissions(Permission.UpdateOrganization)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Update a Organization by its ID' })
   @ApiResponse({
@@ -125,6 +125,7 @@ export class OrganizationsController {
   }
 
   @Delete(':id')
+  @RequirePermissions(Permission.DeleteOrganization)
   @SuperAdminOnly()
   @ApiOperation({ summary: 'Delete a Organization by its ID' })
   @ApiResponse({

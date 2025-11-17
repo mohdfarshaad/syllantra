@@ -33,16 +33,13 @@ import { UpdateStudentDto } from './dto/update-student.dto';
 
 @UseGuards(RolesGuard, JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
-@RequirePermissions(
-  Permission.ManageOrganization,
-  Permission.CreateOrganization,
-)
 @Controller('students')
 @ApiTags('Students Management - Org Admin & Teacher Only')
 export class StudentsController {
   constructor(private readonly studentsService: StudentsService) {}
 
   @Get()
+  @RequirePermissions(Permission.ViewStudent)
   @OrgUsersOnly()
   @ApiOperation({ summary: 'Get all students with pagination' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -63,6 +60,7 @@ export class StudentsController {
   }
 
   @Get(':id')
+  @RequirePermissions(Permission.ViewStudent)
   @OrgUsersOnly()
   @ApiOperation({ summary: 'Get a Student by its ID' })
   @ApiResponse({
@@ -96,6 +94,7 @@ export class StudentsController {
   }
 
   @Put(':id')
+  @RequirePermissions(Permission.UpdateStudent)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Update a student by its ID' })
   @ApiResponse({
@@ -113,6 +112,7 @@ export class StudentsController {
   }
 
   @Delete(':id')
+  @RequirePermissions(Permission.DeleteStudent)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Delete a Student by its ID' })
   @ApiResponse({

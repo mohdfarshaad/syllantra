@@ -7,20 +7,72 @@ import { Role as PrismaRole } from '@prisma/client';
 export class RolesPermissionsService {
   private readonly rolePermissions: Record<AppRole, Permission[]> = {
     [AppRole.SuperAdmin]: [
+      // Organizations
       Permission.CreateOrganization,
-      Permission.ManageOrganization,
-      Permission.ManageUsers,
-      Permission.ManageOrgUnits,
-      Permission.ViewReports,
+      Permission.UpdateOrganization,
+      Permission.DeleteOrganization,
+      Permission.ViewOrganization,
+
+      // Users
+      Permission.CreateUser,
+      Permission.UpdateUser,
+      Permission.DeleteUser,
+      Permission.ViewUser,
     ],
+
     [AppRole.OrgAdmin]: [
-      Permission.ManageOrgUnits,
-      Permission.ManageUsers,
+      // Class Divisions
+      Permission.CreateClassDivision,
+      Permission.UpdateClassDivision,
+      Permission.DeleteClassDivision,
+      Permission.ViewClassDivision,
+
+      // Teachers
+      Permission.CreateSubject,
+      Permission.UpdateSubject,
+      Permission.DeleteSubject,
+      Permission.ViewSubject,
+
+      // Students
+      Permission.CreateStudent,
+      Permission.UpdateStudent,
+      Permission.DeleteStudent,
+      Permission.ViewStudent,
+
+      // Teachers
+      Permission.CreateTeacher,
+      Permission.UpdateTeacher,
+      Permission.DeleteTeacher,
+      Permission.ViewTeacher,
+
+      // Attendance
+      Permission.CreateAttendance,
+      Permission.UpdateAttendance,
+      Permission.DeleteAttendance,
+      Permission.ViewAttendance,
+
+      // Reports
       Permission.ViewReports,
+
+      // Users
+      Permission.CreateUser,
+      Permission.UpdateUser,
+      Permission.DeleteUser,
+      Permission.ViewUser,
     ],
-    [AppRole.Teacher]: [Permission.ManageAttendance, Permission.ViewReports],
-    [AppRole.Student]: [Permission.ViewReports],
-    [AppRole.Parent]: [Permission.ViewReports],
+
+    [AppRole.Teacher]: [
+      Permission.CreateAttendance,
+      Permission.UpdateAttendance,
+      Permission.ViewAttendance,
+      Permission.ViewReports,
+      Permission.ViewStudent,
+      Permission.ViewClassDivision,
+    ],
+
+    [AppRole.Student]: [Permission.ViewAttendance, Permission.ViewReports],
+
+    [AppRole.Parent]: [Permission.ViewAttendance, Permission.ViewReports],
   };
 
   getPermissionsForRole(role: AppRole): Permission[] {

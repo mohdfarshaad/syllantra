@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -30,7 +31,20 @@ export class UsersService {
     createUserDto: CreateUserDto,
     avatar?: Express.Multer.File,
     orgId?: string,
+    currentUser?: User,
   ): Promise<User> {
+    if (currentUser?.role === 'SUPER_ADMIN') {
+      if (createUserDto.role !== 'ORG_ADMIN') {
+        throw new ForbiddenException('Super Admin can only create Org Admins');
+      }
+    }
+
+    if (currentUser?.role === 'ORG_ADMIN') {
+      if (createUserDto.role !== 'TEACHER') {
+        throw new ForbiddenException('Super Admin can only create Org Admins');
+      }
+      orgId = currentUser.organizationId || undefined;
+    }
     const existingUser = (await this.prisma.user.findUnique({
       where: { email: createUserDto.email },
     })) as User;

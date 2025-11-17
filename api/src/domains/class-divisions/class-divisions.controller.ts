@@ -30,6 +30,8 @@ import { ClassDivisionsService } from './class-divisions.service';
 import { ClassDivisonsResponseDto } from './dto/class-divisons-response.dto';
 import { CreateClassDivisonsDto } from './dto/create-class-divisons.dto';
 import { UpdateClassDivisonsDto } from './dto/update-class-divisons.dto';
+import { RequirePermissions } from '@/core/roles-permissions/permissions.guard';
+import { Permission } from '@/core/roles-permissions/permissions.enum';
 
 @UseGuards(RolesGuard, JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
@@ -39,6 +41,7 @@ export class ClassDivisionsController {
   constructor(private readonly classDivisionsService: ClassDivisionsService) {}
 
   @Get()
+  @RequirePermissions(Permission.ViewClassDivision)
   @OrgUsersOnly()
   @ApiOperation({ summary: 'Get all Class Division with pagination' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -54,7 +57,7 @@ export class ClassDivisionsController {
       },
     },
   })
-  getAllOrganizations(
+  getAllClassDivisions(
     @Query('page') page: string = '1',
     @Query('limit') limit: string = '10',
   ) {
@@ -65,6 +68,7 @@ export class ClassDivisionsController {
   }
 
   @Get(':id')
+  @RequirePermissions(Permission.ViewClassDivision)
   @OrgUsersOnly()
   @ApiOperation({ summary: 'Get a Class Division by its ID' })
   @ApiResponse({
@@ -78,6 +82,7 @@ export class ClassDivisionsController {
   }
 
   @Post()
+  @RequirePermissions(Permission.CreateClassDivision)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Create a new organization' })
   @ApiResponse({
@@ -101,6 +106,7 @@ export class ClassDivisionsController {
   }
 
   @Put(':id')
+  @RequirePermissions(Permission.DeleteClassDivision)
   @OrgAdminOnly()
   @ApiOperation({ summary: 'Update a Class Division by its ID' })
   @ApiResponse({
@@ -124,6 +130,7 @@ export class ClassDivisionsController {
   }
 
   @Delete(':id')
+  @RequirePermissions(Permission.DeleteClassDivision)
   @SuperAdminOnly()
   @ApiOperation({ summary: 'Delete a Class Division by its ID' })
   @ApiResponse({

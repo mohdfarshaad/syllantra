@@ -34,11 +34,11 @@ import type { User } from '@prisma/client';
 @ApiBearerAuth('JWT-auth')
 @ApiTags('User Management - Admins Only')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@RequirePermissions(Permission.ManageUsers)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('')
+  @RequirePermissions(Permission.ViewUser, Permission.ViewTeacher)
   @AdminsOnly()
   @ApiOperation({ summary: 'Get all users with pagination' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -76,6 +76,7 @@ export class UsersController {
   }
 
   @Get(':id')
+  @RequirePermissions(Permission.ViewUser)
   @AdminsOnly()
   @ApiOperation({ summary: 'Get user by id' })
   @ApiResponse({
@@ -90,6 +91,7 @@ export class UsersController {
   }
 
   @Post()
+  @RequirePermissions(Permission.CreateUser)
   @AdminsOnly()
   @ApiOperation({ summary: 'Create new user' })
   @ApiFileFields(
@@ -179,10 +181,11 @@ export class UsersController {
   ) {
     const avatar = files?.avatar?.[0];
     const orgId = user.organizationId || undefined;
-    return this.usersService.createUser(createUserDto, avatar, orgId);
+    return this.usersService.createUser(createUserDto, avatar, orgId, user);
   }
 
   @Put(':id')
+  @RequirePermissions(Permission.UpdateUser)
   @AdminsOnly()
   @ApiOperation({ summary: 'Update user' })
   @ApiFileFields(
@@ -269,6 +272,7 @@ export class UsersController {
   }
 
   @AdminsOnly()
+  @RequirePermissions(Permission.DeleteUser)
   @ApiOperation({ summary: 'Disable user' })
   @Put('disable/:id')
   disableUser(@Param('id') targetUserId: string) {
@@ -276,6 +280,7 @@ export class UsersController {
   }
 
   @AdminsOnly()
+  @RequirePermissions(Permission.DeleteUser)
   @ApiOperation({ summary: 'Delete user' })
   @Delete(':id')
   @ApiResponse({ status: 200, description: 'User deleted successfully' })
