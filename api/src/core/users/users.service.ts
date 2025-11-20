@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { CreateUserDto } from './dto/create-user.dto';
-import { User } from '@prisma/client';
+import { Role, User } from '@prisma/client';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import {
@@ -81,11 +81,24 @@ export class UsersService {
     });
   }
 
-  async findAllUsers(page = 1, limit = 10) {
+  async findAllUsers(page = 1, limit = 10, currentUser: User, userRole?: Role) {
     const skip = (page - 1) * limit;
+
+    if (currentUser.role === 'SUPER_ADMIN') {
+      if (userRole !== 'ORG_ADMIN') {
+        throw new ForbiddenException('Super admin can only view Org Admins');
+      }
+    }
+
+    if (currentUser.role === 'ORG_ADMIN') {
+      if (userRole !== 'TEACHER') {
+        throw new ForbiddenException('Org admin can only view Teachers');
+      }
+    }
 
     const [users, total] = await Promise.all([
       this.prisma.user.findMany({
+        where: { role: userRole, organizationId: currentUser.organizationId },
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
@@ -165,11 +178,27 @@ export class UsersService {
     userId: string,
     updateUserDto: UpdateUserDto,
     avatar?: Express.Multer.File,
+    currentUser?: User,
   ) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    const orgId = currentUser?.organizationId;
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId, organizationId: orgId },
+    });
 
     if (!user) {
       return new UnauthorizedException('User not found');
+    }
+
+    if (currentUser?.role === 'SUPER_ADMIN') {
+      if (user.role !== 'ORG_ADMIN') {
+        throw new ForbiddenException('Super admin can only update Org Admins');
+      }
+    }
+
+    if (currentUser?.role === 'ORG_ADMIN') {
+      if (user.role !== 'TEACHER') {
+        throw new ForbiddenException('Org admin can only update Teachers');
+      }
     }
 
     let avatarUrl: string | null = null;

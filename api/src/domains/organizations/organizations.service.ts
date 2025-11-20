@@ -4,21 +4,38 @@ import { CreateOrganizationDto } from './dto/create-organization-dto';
 import { Organization } from '@prisma/client';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { UsersService } from '../../core/users/users.service';
+import {
+  CloudinaryService,
+  UploadFolder,
+} from '@/core/cloudinary/cloudinary.service';
+import { CloudinaryUploadResponse } from '@/shared/cloudinary-upload-reponse';
 
 @Injectable()
 export class OrganizationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly userService: UsersService,
+    private readonly cloudinaryService: CloudinaryService,
   ) {}
 
   async createOrganization(
     createOrganizationDto: CreateOrganizationDto,
     userId: string,
+    logo?: Express.Multer.File,
   ): Promise<Organization> {
+    let logoUrl: string | null = null;
+    if (logo) {
+      const fileUpload = (await this.cloudinaryService.uploadFile(
+        logo,
+        UploadFolder.LOGOS,
+      )) as CloudinaryUploadResponse;
+
+      logoUrl = fileUpload.secure_url;
+    }
     const organization = await this.prisma.organization.create({
       data: {
         ...createOrganizationDto,
+        logoUrl,
       },
     });
 
@@ -65,6 +82,7 @@ export class OrganizationsService {
   async updateOrganization(
     id: string,
     updateOrganizationDto: UpdateOrganizationDto,
+    logo?: Express.Multer.File,
   ) {
     const organization = await this.prisma.organization.findUnique({
       where: { id },
@@ -72,9 +90,19 @@ export class OrganizationsService {
 
     if (!organization) throw new NotFoundException('Organization not found');
 
+    let logoUrl: string | null = null;
+    if (logo) {
+      const fileUpload = (await this.cloudinaryService.uploadFile(
+        logo,
+        UploadFolder.LOGOS,
+      )) as CloudinaryUploadResponse;
+
+      logoUrl = fileUpload.secure_url;
+    }
+
     return this.prisma.organization.update({
       where: { id },
-      data: { ...updateOrganizationDto },
+      data: { ...updateOrganizationDto, logoUrl },
     });
   }
 

@@ -8,6 +8,7 @@ import * as streamifier from 'streamifier';
 
 export enum UploadFolder {
   AVATARS = 'avatars',
+  LOGOS = 'logos',
   THUMBNAILS = 'thumbnails',
   COVERS = 'covers',
 }

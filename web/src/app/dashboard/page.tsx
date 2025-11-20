@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 
 export default function DashboardPage() {
-  const role: UserRole = "teacher"; // or dynamically fetched later
+  const role: UserRole = "admin";
 
   const stats = {
     admin: [

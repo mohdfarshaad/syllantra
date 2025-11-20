@@ -14,14 +14,19 @@ import {
   Post,
   Put,
   Query,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
   ApiOperation,
   ApiQuery,
   ApiResponse,
   ApiTags,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import { OrganizationsService } from './organizations.service';
 import { CreateOrganizationDto } from './dto/create-organization-dto';
@@ -31,6 +36,7 @@ import { CurrentUser } from '@/core/users/current-user.decorator';
 import { RequirePermissions } from '@/core/roles-permissions/permissions.guard';
 import { Permission } from '../../core/roles-permissions/permissions.enum';
 import { OrganizationResponseDto } from './dto/organization-response.dto';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
 
 @UseGuards(RolesGuard, JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
@@ -83,6 +89,26 @@ export class OrganizationsController {
   @Post()
   @RequirePermissions(Permission.CreateOrganization)
   @OrgAdminOnly()
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileFieldsInterceptor([{ name: 'logo', maxCount: 1 }]))
+  @ApiBody({
+    schema: {
+      type: 'object',
+      allOf: [
+        {
+          type: 'object',
+          properties: {
+            avatar: {
+              type: 'string',
+              format: 'binary',
+              description: 'Organization Logo (max 5MB)',
+            },
+          },
+        },
+        { $ref: getSchemaPath(UpdateOrganizationDto) },
+      ],
+    },
+  })
   @ApiOperation({ summary: 'Create a new organization' })
   @ApiResponse({
     status: 201,
@@ -93,19 +119,24 @@ export class OrganizationsController {
     status: 409,
     description: 'Organization already exists',
   })
-  async createOragnization(
+  async createOrganization(
     @Body() createOrganizationDto: CreateOrganizationDto,
+    @UploadedFiles() files: { logo?: Express.Multer.File[] },
     @CurrentUser() user: User,
   ) {
+    const logo = files?.logo?.[0];
     return this.organizationsService.createOrganization(
       createOrganizationDto,
       user.id,
+      logo,
     );
   }
 
   @Put(':id')
   @RequirePermissions(Permission.UpdateOrganization)
   @OrgAdminOnly()
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileFieldsInterceptor([{ name: 'logo', maxCount: 1 }]))
   @ApiOperation({ summary: 'Update a Organization by its ID' })
   @ApiResponse({
     status: 200,
@@ -117,10 +148,13 @@ export class OrganizationsController {
   async updateOrganization(
     @Param('id') id: string,
     @Body() updateOrganizationDto: UpdateOrganizationDto,
+    @UploadedFiles() files: { logo?: Express.Multer.File[] },
   ): Promise<Organization> {
+    const logo = files?.logo?.[0];
     return this.organizationsService.updateOrganization(
       id,
       updateOrganizationDto,
+      logo,
     );
   }
 

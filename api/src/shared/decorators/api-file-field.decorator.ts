@@ -21,7 +21,7 @@ interface BodyFieldConfig {
 
 export function ApiFileFields(
   fileFields: FileFieldConfig[],
-  bodyFields: BodyFieldConfig[],
+  bodyFields?: BodyFieldConfig[],
 ) {
   const properties: Record<string, Record<string, unknown>> = {};
 
@@ -33,7 +33,7 @@ export function ApiFileFields(
     };
   });
 
-  bodyFields.forEach((field: BodyFieldConfig) => {
+  bodyFields?.forEach((field: BodyFieldConfig) => {
     const prop: Record<string, unknown> = {
       type: field.type ?? 'string',
     };
@@ -46,7 +46,7 @@ export function ApiFileFields(
 
   const required: string[] = [
     ...fileFields.filter((f) => f.required).map((f) => f.name),
-    ...bodyFields.filter((f) => f.required).map((f) => f.name),
+    ...(bodyFields?.filter((f) => f.required).map((f) => f.name) || []),
   ];
 
   return applyDecorators(

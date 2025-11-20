@@ -14,6 +14,7 @@ import { UsersService } from './users.service';
 import { Permission } from '../roles-permissions/permissions.enum';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiQuery,
   ApiResponse,
@@ -25,10 +26,11 @@ import { RolesGuard } from '../roles-permissions/role.gaurd';
 import { ApiFileFields } from '@/shared/decorators/api-file-field.decorator';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { Role } from '../roles-permissions/roles.enum';
 import { RequirePermissions } from '@/core/roles-permissions/permissions.guard';
 import { CurrentUser } from '@/core/users/current-user.decorator';
 import type { User } from '@prisma/client';
+import { Role } from '@prisma/client';
+import { UserResponseDto } from './dto/user-response-dto';
 
 @Controller('users')
 @ApiBearerAuth('JWT-auth')
@@ -38,7 +40,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('')
-  @RequirePermissions(Permission.ViewUser, Permission.ViewTeacher)
+  @RequirePermissions(Permission.ViewUser)
   @AdminsOnly()
   @ApiOperation({ summary: 'Get all users with pagination' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -46,32 +48,19 @@ export class UsersController {
   @ApiResponse({
     status: 200,
     description: 'List of users with pagination',
-    schema: {
-      example: {
-        statusCode: 201,
-        message: 'User created successfully',
-        data: {
-          user: {
-            id: 'cf86cd7994390mluj11',
-            firstName: 'John',
-            lastName: 'Doe',
-            username: 'johndoe',
-            avatarUrl: 'cd7994qweqejqe8eu1cf8639011',
-            Role: 'Teacher',
-            isActive: true,
-            lastLoginAt: '',
-          },
-        },
-      },
-    },
+    type: UserResponseDto,
   })
   getAllUsers(
     @Query('page') page: string = '1',
     @Query('limit') limit: string = '10',
+    @CurrentUser() user: User,
+    userRole: Role,
   ) {
     return this.usersService.findAllUsers(
       parseInt(page, 10),
       parseInt(limit, 10),
+      user,
+      userRole,
     );
   }
 
@@ -81,6 +70,8 @@ export class UsersController {
   @ApiOperation({ summary: 'Get user by id' })
   @ApiResponse({
     status: 200,
+    description: 'User retrived successfully',
+    type: UserResponseDto,
   })
   @ApiResponse({
     status: 400,
@@ -94,77 +85,18 @@ export class UsersController {
   @RequirePermissions(Permission.CreateUser)
   @AdminsOnly()
   @ApiOperation({ summary: 'Create new user' })
-  @ApiFileFields(
-    [
-      {
-        name: 'avatar',
-        description: 'Avatar (max 5MB)',
-        maxSize: '5MB',
-      },
-    ],
-    [
-      {
-        name: 'firstName',
-        type: 'string',
-        required: true,
-        example: 'John',
-      },
-      {
-        name: 'lastName',
-        type: 'string',
-        required: true,
-        example: 'Doe',
-      },
-      {
-        name: 'username',
-        type: 'string',
-        required: true,
-        example: 'jonhdoe',
-      },
-
-      {
-        name: 'email',
-        type: 'string',
-        required: true,
-        example: 'johndoe@example.com',
-      },
-      {
-        name: 'password',
-        type: 'string',
-        required: true,
-        example: '6b7d@263$d1&h8',
-      },
-      {
-        name: 'role',
-        type: 'string',
-        enum: Object.values(Role),
-        description: 'User role',
-        example: Role.Teacher,
-        required: true,
-      },
-    ],
-  )
+  @ApiFileFields([
+    {
+      name: 'avatar',
+      description: 'Avatar (max 5MB)',
+      maxSize: '5MB',
+    },
+  ])
+  @ApiBody({ type: CreateUserDto })
   @ApiResponse({
     status: 201,
     description: 'User created successfully',
-    schema: {
-      example: {
-        statusCode: 201,
-        message: 'User created successfully',
-        data: {
-          user: {
-            id: 'cf86cd7994390mluj11',
-            firstName: 'John',
-            lastName: 'Doe',
-            username: 'johndoe',
-            avatarUrl: 'cd7994qweqejqe8eu1cf8639011',
-            Role: 'Teacher',
-            isActive: true,
-            lastLoginAt: '',
-          },
-        },
-      },
-    },
+    type: UserResponseDto,
   })
   @ApiResponse({
     status: 409,
@@ -188,71 +120,18 @@ export class UsersController {
   @RequirePermissions(Permission.UpdateUser)
   @AdminsOnly()
   @ApiOperation({ summary: 'Update user' })
-  @ApiFileFields(
-    [
-      {
-        name: 'avatar',
-        description: 'Avatar (max 5MB)',
-        maxSize: '5MB',
-      },
-    ],
-    [
-      {
-        name: 'firstName',
-        type: 'string',
-        required: true,
-        example: 'John',
-      },
-      {
-        name: 'lastName',
-        type: 'string',
-        required: true,
-        example: 'Doe',
-      },
-      {
-        name: 'username',
-        type: 'string',
-        required: true,
-        example: 'jonhdoe',
-      },
-
-      {
-        name: 'email',
-        type: 'string',
-        required: true,
-        example: 'johndoe@example.com',
-      },
-      {
-        name: 'role',
-        type: 'string',
-        enum: Object.values(Role),
-        description: 'User role',
-        example: Role.Teacher,
-        required: true,
-      },
-    ],
-  )
+  @ApiFileFields([
+    {
+      name: 'avatar',
+      description: 'Avatar (max 5MB)',
+      maxSize: '5MB',
+    },
+  ])
+  @ApiBody({ type: UpdateUserDto })
   @ApiResponse({
     status: 201,
     description: 'User created successfully',
-    schema: {
-      example: {
-        statusCode: 201,
-        message: 'User created successfully',
-        data: {
-          user: {
-            id: 'cf86cd7994390mluj11',
-            firstName: 'John',
-            lastName: 'Doe',
-            username: 'johndoe',
-            avatarUrl: 'cd7994qweqejqe8eu1cf8639011',
-            Role: 'Teacher',
-            isActive: true,
-            lastLoginAt: '',
-          },
-        },
-      },
-    },
+    type: UserResponseDto,
   })
   @ApiResponse({
     status: 409,
@@ -266,9 +145,15 @@ export class UsersController {
     @Body() updateUserDto: UpdateUserDto,
     @UploadedFiles() files: { avatar?: Express.Multer.File[] },
     @Param('id') targetUserId: string,
+    @CurrentUser() user: User,
   ) {
     const avatar = files?.avatar?.[0];
-    return this.usersService.updateUser(targetUserId, updateUserDto, avatar);
+    return this.usersService.updateUser(
+      targetUserId,
+      updateUserDto,
+      avatar,
+      user,
+    );
   }
 
   @AdminsOnly()

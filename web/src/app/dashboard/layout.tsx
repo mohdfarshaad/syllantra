@@ -10,10 +10,11 @@ import {
 } from "@/components/ui/dialog";
 import { MENU_ITEMS } from "@/lib/constants";
 import {
-  BarChart,
   Bell,
+  BookOpen,
   Calendar,
   ChevronDown,
+  FileChartColumn,
   GraduationCap,
   Home,
   LogOut,
@@ -23,6 +24,7 @@ import {
   Settings,
   User,
   Users,
+  Users2,
 } from "lucide-react";
 import { useState } from "react";
 import { UserRole } from "@/lib/types";
@@ -47,20 +49,15 @@ export default function DashboardLayout({
       { icon: School, label: "Organizations", key: "organizations" },
       { icon: Settings, label: "Settings", key: "settings" },
     ],
+
     orgAdmin: [
       { icon: Home, label: "Dashboard", key: "dashboard" },
       { icon: Users, label: "Teachers", key: "teachers" },
-      { icon: Calendar, label: "Students", key: "students" },
-      { icon: Calendar, label: "Class & Division", key: "Class & Division" },
+      { icon: Users2, label: "Students", key: "students" },
+      { icon: Calendar, label: "Class & Divisions", key: "class-divisions" },
+      { icon: BookOpen, label: "Subjects", key: "subjects" },
       { icon: Calendar, label: "Timetable", key: "timetable" },
-      { icon: Calendar, label: "Reports", key: "reports" },
-      { icon: Settings, label: "Settings", key: "settings" },
-    ],
-    teacher: [
-      { icon: Home, label: "Dashboard", key: "dashboard" },
-      { icon: Users, label: "Cohorts", key: "cohorts" },
-      { icon: Calendar, label: "Timetable", key: "timetable" },
-      { icon: BarChart, label: "Reports", key: "reports" },
+      { icon: FileChartColumn, label: "Reports", key: "reports" },
       { icon: Settings, label: "Settings", key: "settings" },
     ],
   };

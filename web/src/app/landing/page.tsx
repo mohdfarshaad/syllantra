@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -16,7 +18,7 @@ import {
   Video,
 } from "lucide-react";
 
-export const LandingPage = ({ onNavigate }) => {
+export default function LandingPage({ onNavigate }) {
   return (
     <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-purple-50">
       {/* Navbar */}
@@ -141,4 +143,4 @@ export const LandingPage = ({ onNavigate }) => {
       </div>
     </div>
   );
-};
+}
