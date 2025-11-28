@@ -32,8 +32,8 @@ export default function LoginPage() {
 
       const data = await res.json();
 
-      localStorage.setItem("accessToken", data.accessToken);
-      localStorage.setItem("refreshToken", data.refreshToken);
+      localStorage.setItem("accessToken", data.data.tokens.accessToken);
+      localStorage.setItem("refreshToken", data.data.tokens.refreshToken);
 
       const meRes = await AuthAPI.me();
       if (!meRes.ok) {
@@ -41,12 +41,16 @@ export default function LoginPage() {
         return;
       }
 
-      const user = await meRes.json();
+      const userRes = await meRes.json();
+      console.log("me response:", userRes);
+
+      const user = userRes.data;
+      console.log("Navigating user with role:", user.role);
 
       if (user.role === "SUPER_ADMIN") {
-        router.push("/dashboard/super-admin");
+        router.push("/dashboard/super-admin/");
       } else if (user.role === "ORG_ADMIN") {
-        router.push("/dashboard/org-admin");
+        router.push("/dashboard/org-admin/");
       } else {
         toast.error("Unauthorized role");
       }
