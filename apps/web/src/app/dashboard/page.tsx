@@ -1,199 +1,203 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { UserRole } from "@/lib/types";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { MENU_ITEMS } from "@/lib/constants";
+import { UserRole } from "@/lib/types/user.type";
 import {
-  Award,
-  BarChart,
+  Bell,
   BookOpen,
-  FileText,
+  Calendar,
+  ChevronDown,
+  FileChartColumn,
   GraduationCap,
-  MessageSquare,
+  Home,
+  LogOut,
+  LucideIcon,
+  Menu,
   School,
-  Upload,
+  Search,
+  Settings,
+  User,
   Users,
-  Video,
+  Users2,
 } from "lucide-react";
+import { useState } from "react";
 
-export default function DashboardPage() {
-  const role: UserRole = "admin";
+interface DashboardLayoutClientProps {
+  children: React.ReactNode;
+  role: UserRole;
+}
 
-  const stats = {
-    admin: [
-      {
-        label: "Total Organizations",
-        value: "156",
-        icon: School,
-        color: "blue",
-      },
-      { label: "Total Users", value: "12,847", icon: Users, color: "green" },
-      {
-        label: "Active Courses",
-        value: "892",
-        icon: BookOpen,
-        color: "purple",
-      },
-      { label: "Revenue", value: "$94,520", icon: BarChart, color: "orange" },
+type Item = { icon: LucideIcon; label: string; key: string };
+
+type MenuItems = Record<UserRole, Item[]>;
+
+export default function DashboardLayoutClient({
+  children,
+  role,
+}: DashboardLayoutClientProps) {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [currentPage, setCurrentPage] = useState("dashboard");
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+
+  const menuItems: MenuItems = {
+    [UserRole.SUPER_ADMIN]: [
+      { icon: Home, label: "Dashboard", key: "dashboard" },
+      { icon: School, label: "Organizations", key: "organizations" },
+      { icon: Settings, label: "Settings", key: "settings" },
     ],
-    teacher: [
-      { label: "Active Courses", value: "8", icon: BookOpen, color: "blue" },
-      { label: "Total Students", value: "247", icon: Users, color: "green" },
-      {
-        label: "Assignments Due",
-        value: "12",
-        icon: FileText,
-        color: "orange",
-      },
-      { label: "Avg. Rating", value: "4.8", icon: Award, color: "purple" },
-    ],
-    organization: [
-      { label: "Total Teachers", value: "45", icon: Users, color: "blue" },
-      {
-        label: "Total Students",
-        value: "1,234",
-        icon: GraduationCap,
-        color: "green",
-      },
-      { label: "Active Courses", value: "67", icon: BookOpen, color: "purple" },
-      {
-        label: "Completion Rate",
-        value: "78%",
-        icon: BarChart,
-        color: "orange",
-      },
+
+    [UserRole.ORG_ADMIN]: [
+      { icon: Home, label: "Dashboard", key: "dashboard" },
+      { icon: Users, label: "Teachers", key: "teachers" },
+      { icon: Users2, label: "Students", key: "students" },
+      { icon: Calendar, label: "Class & Divisions", key: "class-divisions" },
+      { icon: BookOpen, label: "Subjects", key: "subjects" },
+      { icon: Calendar, label: "Timetable", key: "timetable" },
+      { icon: FileChartColumn, label: "Reports", key: "reports" },
+      { icon: Settings, label: "Settings", key: "settings" },
     ],
   };
 
-  const currentStats = stats[role] || stats.teacher;
-
-  const colorClasses: Record<string, string> = {
-    blue: "bg-blue-100 text-blue-600",
-    green: "bg-green-100 text-green-600",
-    purple: "bg-purple-100 text-purple-600",
-    orange: "bg-orange-100 text-orange-600",
-  };
+  const items = menuItems[role];
 
   return (
-    <>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <Button className="bg-blue-600 hover:bg-blue-700">
-            <Upload className="h-4 w-4 mr-2" />
-            Quick Action
-          </Button>
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <aside
+        className={`${
+          sidebarOpen ? "w-64" : "w-20"
+        } bg-white border-r transition-all duration-300 flex flex-col`}
+      >
+        <div className="p-4 border-b flex items-center justify-between">
+          {sidebarOpen && (
+            <div className="flex items-center space-x-2">
+              <GraduationCap className="h-8 w-8 text-blue-600" />
+              <span className="font-bold text-lg">Cohort360</span>
+            </div>
+          )}
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="p-2 hover:bg-gray-100 rounded-lg"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {currentStats.map((stat, idx) => (
-            <Card key={idx}>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600 mb-1">{stat.label}</p>
-                    <p className="text-3xl font-bold">{stat.value}</p>
-                  </div>
-                  <div
-                    className={`h-12 w-12 rounded-lg flex items-center justify-center ${
-                      colorClasses[stat.color]
-                    }`}
-                  >
-                    <stat.icon className="h-6 w-6" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+        <nav className="flex-1 p-4 space-y-2">
+          {items.map((item: Item) => (
+            <button
+              key={item.key}
+              onClick={() => setCurrentPage(item.key)}
+              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-colors ${
+                currentPage === item.key
+                  ? "bg-blue-50 text-blue-600"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              <item.icon className="h-5 w-5" />
+              {sidebarOpen && <span className="font-medium">{item.label}</span>}
+            </button>
           ))}
-        </div>
+        </nav>
 
-        {/* Recent Activity & Quick Actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Recent Activity */}
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle>Recent Activity</CardTitle>
-              <CardDescription>Latest updates and activities</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {[
-                  {
-                    action: "New student enrolled in React Masterclass",
-                    time: "5 min ago",
-                    icon: Users,
-                  },
-                  {
-                    action: "Assignment submitted for Web Development 101",
-                    time: "15 min ago",
-                    icon: FileText,
-                  },
-                  {
-                    action: 'New course "Advanced TypeScript" published',
-                    time: "1 hour ago",
-                    icon: BookOpen,
-                  },
-                  {
-                    action: "Live session scheduled for tomorrow",
-                    time: "2 hours ago",
-                    icon: Video,
-                  },
-                ].map((activity, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-start space-x-3 p-3 hover:bg-gray-50 rounded-lg"
-                  >
-                    <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                      <activity.icon className="h-5 w-5 text-blue-600" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">
-                        {activity.action}
-                      </p>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {activity.time}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Quick Actions */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Button className="w-full justify-start" variant="outline">
-                <BookOpen className="h-4 w-4 mr-2" />
-                Create Course
-              </Button>
-              <Button className="w-full justify-start" variant="outline">
-                <Video className="h-4 w-4 mr-2" />
-                Start Live Class
-              </Button>
-              <Button className="w-full justify-start" variant="outline">
-                <FileText className="h-4 w-4 mr-2" />
-                Create Assignment
-              </Button>
-              <Button className="w-full justify-start" variant="outline">
-                <MessageSquare className="h-4 w-4 mr-2" />
-                Send Announcement
-              </Button>
-            </CardContent>
-          </Card>
+        <div className="p-4 border-t">
+          <button className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+            <LogOut className="h-5 w-5" />
+            {sidebarOpen && <span className="font-medium">Logout</span>}
+          </button>
         </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Navbar */}
+        <header className="bg-white border-b h-16 flex items-center justify-between px-6">
+          <div className="flex items-center flex-1 max-w-2xl">
+            <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search courses, students, content..."
+                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-4">
+            <Dialog
+              open={showNotifications}
+              onOpenChange={setShowNotifications}
+            >
+              <DialogTrigger asChild>
+                <button className="relative p-2 hover:bg-gray-100 rounded-lg">
+                  <Bell className="h-5 w-5 text-gray-600" />
+                  <span className="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full"></span>
+                </button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Notifications</DialogTitle>
+                  <DialogDescription>
+                    You have 3 unread notifications
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 mt-4">
+                  {[
+                    { title: "New course enrollment", time: "5 min ago" },
+                    { title: "Assignment submitted", time: "1 hour ago" },
+                    { title: "New message received", time: "2 hours ago" },
+                  ].map((notif, idx) => (
+                    <div key={idx} className="p-3 bg-blue-50 rounded-lg">
+                      <p className="font-medium text-sm">{notif.title}</p>
+                      <p className="text-xs text-gray-500 mt-1">{notif.time}</p>
+                    </div>
+                  ))}
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            <div className="relative">
+              <button
+                onClick={() => setShowProfile(!showProfile)}
+                className="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded-lg"
+              >
+                <div className="h-8 w-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-medium">
+                  JD
+                </div>
+                <ChevronDown className="h-4 w-4 text-gray-600" />
+              </button>
+              {showProfile && (
+                <div className="absolute right-0 mt-2 w-48 bg-white border rounded-lg shadow-lg py-2 z-50">
+                  <button className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center space-x-2">
+                    <User className="h-4 w-4" />
+                    <span>Profile</span>
+                  </button>
+                  <button className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center space-x-2">
+                    <Settings className="h-4 w-4" />
+                    <span>Settings</span>
+                  </button>
+                  <button className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center space-x-2 text-red-600">
+                    <LogOut className="h-4 w-4" />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {/* Page Content */}
+        <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </div>
-    </>
+    </div>
   );
 }

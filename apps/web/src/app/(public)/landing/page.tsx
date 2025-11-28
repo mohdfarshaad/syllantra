@@ -17,8 +17,10 @@ import {
   School,
   Video,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
-export default function LandingPage({ onNavigate }) {
+export default function LandingPage() {
+  const router = useRouter();
   return (
     <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-purple-50">
       {/* Navbar */}
@@ -52,11 +54,11 @@ export default function LandingPage({ onNavigate }) {
               </a>
             </div>
             <div className="flex space-x-3">
-              <Button variant="ghost" onClick={() => onNavigate("login")}>
+              <Button variant="ghost" onClick={() => router.push("/login")}>
                 Login
               </Button>
               <Button
-                onClick={() => onNavigate("register")}
+                onClick={() => router.push("/register")}
                 className="bg-blue-600 hover:bg-blue-700"
               >
                 Get Started
@@ -70,20 +72,18 @@ export default function LandingPage({ onNavigate }) {
       <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
-            Empower Learning with
+            Attendance Management Made Easy
             <span className="block bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              Smart LMS Management
+              Smart Attedance Management For Schools
             </span>
           </h1>
           <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            Comprehensive learning management system for organizations,
-            teachers, and administrators. Streamline education delivery and
-            track progress seamlessly.
+            Complete Attedance and reporting site.
           </p>
           <div className="flex justify-center space-x-4">
             <Button
               size="lg"
-              onClick={() => onNavigate("register")}
+              onClick={() => router.push("/register")}
               className="bg-blue-600 hover:bg-blue-700"
             >
               Start Free Trial <ArrowRight className="ml-2 h-4 w-4" />
@@ -141,6 +141,79 @@ export default function LandingPage({ onNavigate }) {
           ))}
         </div>
       </div>
+      <footer className="bg-gray-900 text-white py-12 mt-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-4 gap-8">
+            <div>
+              <div className="flex items-center space-x-2 mb-4">
+                <GraduationCap className="h-6 w-6" />
+                <span className="font-bold">Cohort360</span>
+              </div>
+              <p className="text-gray-400 text-sm">
+                Smart attendance management for modern educational institutions.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Product</h3>
+              <ul className="space-y-2 text-sm text-gray-400">
+                <li>
+                  <a href="#features" className="hover:text-white transition">
+                    Features
+                  </a>
+                </li>
+                <li>
+                  <a href="#pricing" className="hover:text-white transition">
+                    Pricing
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white transition">
+                    Security
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Company</h3>
+              <ul className="space-y-2 text-sm text-gray-400">
+                <li>
+                  <a href="#about" className="hover:text-white transition">
+                    About
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white transition">
+                    Contact
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white transition">
+                    Careers
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Legal</h3>
+              <ul className="space-y-2 text-sm text-gray-400">
+                <li>
+                  <a href="#" className="hover:text-white transition">
+                    Privacy
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white transition">
+                    Terms
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
+            <p>&copy; 2024 Cohort360. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -4,7 +4,6 @@ import {
   IsEmail,
   IsEnum,
   IsNotEmpty,
-  IsOptional,
   IsString,
   MaxLength,
   MinLength,
@@ -33,12 +32,15 @@ export class CreateUserDto {
   @IsEmail({}, { message: 'Please provide a valid email' })
   email: string;
 
-  @ApiPropertyOptional({
-    example: true,
-    description: 'User avater url',
+  @ApiProperty({
+    example: 'strongPassword123',
+    description: 'User password (minimum 6 characters)',
   })
-  @IsOptional()
-  avatarUrl?: string;
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(8, { message: 'Password must be atleast 6 characters long' })
+  @MaxLength(16, { message: 'Password must be atleast 16 characters short' })
+  password: string;
 
   @ApiPropertyOptional({
     example: 'TEACHER',
@@ -47,25 +49,8 @@ export class CreateUserDto {
     default: Role.TEACHER,
   })
   @IsEnum(Role)
-  role: Role;
+  role?: Role;
 
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(8, { message: 'Password must be atleast 6 characters long' })
-  @MaxLength(16, { message: 'Password must be atleast 16 characters short' })
-  password: string;
-
-  @ApiPropertyOptional({
-    example: true,
-    description: 'User active status',
-  })
-  @IsOptional()
-  isActive?: boolean;
-
-  @ApiPropertyOptional({
-    example: '2025-10-19T14:13:25.103Z',
-    description: 'User last login date (ISO format)',
-  })
-  @IsOptional()
-  lastLoginAt: Date;
+  @ApiProperty({ type: 'string', format: 'binary', required: false })
+  avatar?: any;
 }

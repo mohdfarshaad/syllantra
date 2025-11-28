@@ -16,11 +16,7 @@ import {
   UploadFolder,
 } from '@/core/cloudinary/cloudinary.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
-
-interface CloudinaryUploadResponse {
-  secure_url: string;
-  public_id: string;
-}
+import { CloudinaryUploadResponse } from '@/shared/interfaces/cloudinary-upload-reponse';
 
 @Injectable()
 export class UsersService {
@@ -31,14 +27,15 @@ export class UsersService {
 
   async createUser(
     createUserDto: CreateUserDto,
-    avatar?: Express.Multer.File,
     orgId?: string,
     currentUser?: User,
   ): Promise<User> {
+    let userRole: Role = Role.TEACHER;
     if (currentUser?.role === 'SUPER_ADMIN') {
       if (createUserDto.role !== 'ORG_ADMIN') {
         throw new ForbiddenException('Super Admin can only create Org Admins');
       }
+      userRole = createUserDto.role || Role.ORG_ADMIN;
     }
 
     if (currentUser?.role === 'ORG_ADMIN') {
@@ -46,15 +43,32 @@ export class UsersService {
         throw new ForbiddenException('Super Admin can only create Org Admins');
       }
       orgId = currentUser.organizationId || undefined;
+      userRole = createUserDto.role || Role.TEACHER;
     }
     const existingUser = (await this.prisma.user.findUnique({
-      where: { email: createUserDto.email },
+      where: { email: createUserDto.email, username: createUserDto.username },
     })) as User;
 
     if (existingUser) {
       throw new ConflictException('User with this email already exists');
     }
 
+    const hashedPassword = await bcrypt.hash(createUserDto.password, 12);
+
+    return this.prisma.user.create({
+      data: {
+        fullName: createUserDto.fullName,
+        username: createUserDto.username,
+        email: createUserDto.email,
+        role: userRole,
+        isActive: true,
+        passwordHash: hashedPassword,
+        organizationId: orgId,
+      },
+    });
+  }
+
+  async uploadAvatar(userId: string, avatar?: Express.Multer.File) {
     let avatarUrl: string | null = null;
 
     if (avatar) {
@@ -66,23 +80,11 @@ export class UsersService {
       avatarUrl = fileUpload.secure_url;
     }
 
-    const hashedPassword = await bcrypt.hash(createUserDto.password, 12);
-
-    return this.prisma.user.create({
-      data: {
-        fullName: createUserDto.fullName,
-        username: createUserDto.username,
-        email: createUserDto.email,
-        avatarUrl: avatarUrl,
-        role: createUserDto.role,
-        passwordHash: hashedPassword,
-        isActive: true,
-        lastLoginAt: createUserDto.lastLoginAt,
-        organizationId: orgId,
-      },
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { avatarUrl },
     });
   }
-
   async findAllUsers(page = 1, limit = 10, currentUser: User, userRole?: Role) {
     const skip = (page - 1) * limit;
 
@@ -179,7 +181,6 @@ export class UsersService {
   async updateUser(
     userId: string,
     updateUserDto: UpdateUserDto,
-    avatar?: Express.Multer.File,
     currentUser?: User,
   ) {
     const orgId = currentUser?.organizationId;
@@ -203,19 +204,9 @@ export class UsersService {
       }
     }
 
-    let avatarUrl: string | null = null;
-
-    if (avatar) {
-      const fileUpload = (await this.cloudinaryService.uploadFile(
-        avatar,
-        UploadFolder.AVATARS,
-      )) as CloudinaryUploadResponse;
-
-      avatarUrl = fileUpload.secure_url;
-    }
     return this.prisma.user.update({
       where: { id: userId },
-      data: { ...updateUserDto, avatarUrl: avatarUrl },
+      data: { ...updateUserDto },
     });
   }
 

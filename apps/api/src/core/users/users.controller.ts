@@ -20,7 +20,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { AdminsOnly } from '../roles-permissions/role.decorator';
+import { AdminsOnly, OrgAdminOnly } from '../roles-permissions/role.decorator';
 import { JwtAuthGuard } from '@/core/auth/guards/jwt-auth.gaurd';
 import { RolesGuard } from '../roles-permissions/role.gaurd';
 import { ApiFileFields } from '@/shared/decorators/api-file-field.decorator';
@@ -53,8 +53,8 @@ export class UsersController {
   getAllUsers(
     @Query('page') page: string = '1',
     @Query('limit') limit: string = '10',
+    @Query('role') userRole: Role,
     @CurrentUser() user: User,
-    userRole: Role,
   ) {
     return this.usersService.findAllUsers(
       parseInt(page, 10),
@@ -85,13 +85,6 @@ export class UsersController {
   @RequirePermissions(Permission.CreateUser)
   @AdminsOnly()
   @ApiOperation({ summary: 'Create new user' })
-  @ApiFileFields([
-    {
-      name: 'avatar',
-      description: 'Avatar (max 5MB)',
-      maxSize: '5MB',
-    },
-  ])
   @ApiBody({ type: CreateUserDto })
   @ApiResponse({
     status: 201,
@@ -106,28 +99,15 @@ export class UsersController {
     status: 403,
     description: 'Forbidden: Not your user',
   })
-  createUser(
-    @Body() createUserDto: CreateUserDto,
-    @UploadedFiles() files: { avatar?: Express.Multer.File[] },
-    @CurrentUser() user: User,
-  ) {
-    const avatar = files?.avatar?.[0];
+  createUser(@Body() createUserDto: CreateUserDto, @CurrentUser() user: User) {
     const orgId = user.organizationId || undefined;
-    return this.usersService.createUser(createUserDto, avatar, orgId, user);
+    return this.usersService.createUser(createUserDto, orgId, user);
   }
 
   @Put(':id')
   @RequirePermissions(Permission.UpdateUser)
   @AdminsOnly()
   @ApiOperation({ summary: 'Update user' })
-  @ApiFileFields([
-    {
-      name: 'avatar',
-      description: 'Avatar (max 5MB)',
-      maxSize: '5MB',
-    },
-  ])
-  @ApiBody({ type: UpdateUserDto })
   @ApiResponse({
     status: 201,
     description: 'User created successfully',
@@ -143,19 +123,28 @@ export class UsersController {
   })
   updateUser(
     @Body() updateUserDto: UpdateUserDto,
-    @UploadedFiles() files: { avatar?: Express.Multer.File[] },
     @Param('id') targetUserId: string,
     @CurrentUser() user: User,
   ) {
-    const avatar = files?.avatar?.[0];
-    return this.usersService.updateUser(
-      targetUserId,
-      updateUserDto,
-      avatar,
-      user,
-    );
+    return this.usersService.updateUser(targetUserId, updateUserDto, user);
   }
 
+  @OrgAdminOnly()
+  @Post(':id/avatar/upload')
+  @ApiFileFields([
+    {
+      name: 'avatar',
+      description: 'Avatar (max 5MB)',
+      maxSize: '5MB',
+    },
+  ])
+  uploadAvatar(
+    @UploadedFiles() files: { avatar?: Express.Multer.File[] },
+    @Param('id') targetUserId: string,
+  ) {
+    const avatar = files?.avatar?.[0];
+    return this.usersService.uploadAvatar(targetUserId, avatar);
+  }
   @AdminsOnly()
   @RequirePermissions(Permission.DeleteUser)
   @ApiOperation({ summary: 'Disable user' })

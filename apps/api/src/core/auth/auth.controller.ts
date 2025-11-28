@@ -14,15 +14,16 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { RegisterUserDto } from './dto/register-user';
-import { LoginUserDto } from './dto/login-user';
-import { CreateUserDto } from '@/core/users/dto/create-user.dto';
+import { RegisterUserDto } from './dto/register-user.dto';
+import { LoginUserDto } from './dto/login-user.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import * as client from '@prisma/client';
 import { Public } from '@/shared/decorators/public.decorator';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { JwtPayload } from 'jsonwebtoken';
 import { JwtService } from '@nestjs/jwt';
+import { AuthResponseDto } from './dto/auth-response.dto';
+import { UserResponseDto } from '../users/dto/user-response-dto';
 
 @ApiTags('Authentication - Powered by JsonWebTokens')
 @Controller('auth')
@@ -39,39 +40,17 @@ export class AuthController {
   @ApiResponse({
     status: 201,
     description: 'User registered successfully',
-    schema: {
-      example: {
-        statusCode: 201,
-        message: 'User registered successfully',
-        data: {
-          user: {
-            id: '507f1f77bcf86cd799439011',
-            email: 'john.doe@example.com',
-            name: 'John Doe',
-            role: 'TEACHER',
-          },
-          tokens: {
-            accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-            refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-          },
-        },
-      },
-    },
+    type: AuthResponseDto,
   })
   @ApiResponse({
     status: 409,
     description: 'User with this email already exists',
   })
   async register(@Body() registerDto: RegisterUserDto) {
-    const createUserDto: CreateUserDto = {
-      ...registerDto,
-      isActive: true,
-      lastLoginAt: new Date(),
-    };
     return {
       statusCode: HttpStatus.CREATED,
       message: 'User registered successfully',
-      data: await this.authService.register(createUserDto),
+      data: await this.authService.register(registerDto),
     };
   }
 
@@ -82,26 +61,7 @@ export class AuthController {
   @ApiResponse({
     status: 200,
     description: 'User logged in successfully',
-    schema: {
-      example: {
-        statusCode: 200,
-        message: 'Login successfull',
-        data: {
-          user: {
-            id: '507f1f77bcf86cd799439011',
-            email: 'johndoe@example.com',
-            firstName: 'John',
-            lastName: 'Doe',
-            role: 'TEACHER',
-            fullName: 'John Doe',
-          },
-          tokens: {
-            accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-            refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-          },
-        },
-      },
-    },
+    type: AuthResponseDto,
   })
   @ApiResponse({
     status: 401,
@@ -156,6 +116,7 @@ export class AuthController {
   @ApiResponse({
     status: 200,
     description: 'User profile retrieved successfully',
+    type: UserResponseDto,
   })
   @ApiResponse({
     status: 401,

@@ -7,7 +7,8 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: APP_NAME,
-  description: "Comprehensive LMS for modern education.",
+  description: "Attendnace & Reports System for modern education.",
+  icons: "/app_logo.png",
 };
 
 export default function RootLayout({

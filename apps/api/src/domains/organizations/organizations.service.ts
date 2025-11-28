@@ -8,7 +8,7 @@ import {
   CloudinaryService,
   UploadFolder,
 } from '@/core/cloudinary/cloudinary.service';
-import { CloudinaryUploadResponse } from '@/shared/cloudinary-upload-reponse';
+import { CloudinaryUploadResponse } from '@/shared/interfaces/cloudinary-upload-reponse';
 
 @Injectable()
 export class OrganizationsService {

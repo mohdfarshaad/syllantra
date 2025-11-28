@@ -1,11 +1,11 @@
-export enum Role {
-  SUPER_ADMIN,
-  ORG_ADMIN,
+export enum UserRole {
+  SUPER_ADMIN = "superAdmin",
+  ORG_ADMIN = "orgAdmin",
 }
 
 export interface User {
   id: string;
-  role: Role;
+  role: UserRole;
   fullName: string;
   username: string;
   email: string;

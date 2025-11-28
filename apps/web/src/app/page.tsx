@@ -1,7 +1,5 @@
-import LoginPage from "./auth/login/page";
+import { redirect } from "next/navigation";
 
-const App = () => {
-  return <LoginPage></LoginPage>;
-};
-
-export default App;
+export default function Home() {
+  redirect("/landing");
+}

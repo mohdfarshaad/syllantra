@@ -1,18 +1,25 @@
-export async function http(url: string, options: any = {}) {
-  const accessToken =
-    typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+export async function http(
+  url: string,
+  options: {
+    method?: string;
+    headers?: Record<string, string>;
+    body?: any;
+  } = {}
+) {
+  const accessToken = localStorage.getItem("accessToken");
 
-  const headers = {
+  const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     ...options.headers,
   };
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${url}`, {
+  let res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${url}`, {
     ...options,
     headers,
   });
 
+  // Handle 401 by refreshing token
   if (res.status === 401) {
     const refreshToken = localStorage.getItem("refreshToken");
     if (!refreshToken) return res;
@@ -33,18 +40,13 @@ export async function http(url: string, options: any = {}) {
     }
 
     const newTokens = await refreshRes.json();
-
-    // Save new tokens
     localStorage.setItem("accessToken", newTokens.accessToken);
     localStorage.setItem("refreshToken", newTokens.refreshToken);
 
-    // Retry original request
-    return fetch(`${process.env.NEXT_PUBLIC_API_URL}${url}`, {
+    // Retry original request with new access token
+    res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${url}`, {
       ...options,
-      headers: {
-        ...headers,
-        Authorization: `Bearer ${newTokens.accessToken}`,
-      },
+      headers: { ...headers, Authorization: `Bearer ${newTokens.accessToken}` },
     });
   }
 

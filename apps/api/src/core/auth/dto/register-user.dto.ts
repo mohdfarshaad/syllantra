@@ -50,6 +50,4 @@ export class RegisterUserDto {
   })
   @IsEnum(Role)
   role: Role;
-
-  isActive: boolean;
 }
