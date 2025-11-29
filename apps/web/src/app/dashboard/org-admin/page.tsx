@@ -1,13 +1,19 @@
-import DashboardLayout from "../layout";
-import { UserRole } from "@/lib/types/user.type";
+"use client";
+
+import { useAuth } from "@/app/providers/AuthProvider";
+import { useRouter } from "next/navigation";
 
 function OrgAdminDashbaord() {
-  const role: UserRole = UserRole.ORG_ADMIN;
-  return (
-    <DashboardLayout role={role}>
-      <div>OrgAdminDashbaord</div>
-    </DashboardLayout>
-  );
+  const { user, loading } = useAuth();
+
+  const router = useRouter();
+
+  if (loading) return "loading..";
+  if (!user) {
+    router.push("/login");
+    return null;
+  }
+  return <div>OrgAdminDashbaord</div>;
 }
 
 export default OrgAdminDashbaord;

@@ -1,4 +1,4 @@
-import { User } from "../types/user.type";
+import { User } from "../types/user.types";
 import { http } from "./http";
 
 export const UsersAPI = {

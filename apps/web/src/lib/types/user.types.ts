@@ -1,6 +1,6 @@
 export enum UserRole {
-  SUPER_ADMIN = "superAdmin",
-  ORG_ADMIN = "orgAdmin",
+  SUPER_ADMIN = "SUPER_ADMIN",
+  ORG_ADMIN = "ORG_ADMIN",
 }
 
 export interface User {

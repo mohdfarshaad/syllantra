@@ -1,13 +1,23 @@
-import DashboardLayout from "../layout";
-import { UserRole } from "@/lib/types/user.type";
+"use client";
+
+import { useAuth } from "@/app/providers/AuthProvider";
+import { useRouter } from "next/navigation";
 
 function SuperAdminDashbaord() {
-  const role: UserRole = UserRole.SUPER_ADMIN;
-  return (
-    <DashboardLayout role={role}>
-      <div>SuperAdminDashbaord</div>
-    </DashboardLayout>
-  );
+  const { user, loading } = useAuth();
+
+  console.log("User from context: ", user);
+
+  console.log("User role from context: ", user?.role);
+
+  const router = useRouter();
+
+  if (loading) return "loading..";
+  if (!user) {
+    router.push("/login");
+    return null;
+  }
+  return <div>SuperAdminDashbaord</div>;
 }
 
 export default SuperAdminDashbaord;
