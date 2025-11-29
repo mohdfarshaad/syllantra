@@ -149,7 +149,10 @@ export class AuthService {
   async refreshTokens(
     userId: string,
     refreshToken: string,
-  ): Promise<{ accessToken: string; refreshToken: string }> {
+  ): Promise<{
+    token: { accessToken: string; refreshToken: string };
+    user: User;
+  }> {
     try {
       const payload: TokenPayload = this.jwtService.verify(refreshToken, {
         secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
@@ -172,7 +175,13 @@ export class AuthService {
         username: user.username,
       });
 
-      return tokens;
+      return {
+        token: {
+          accessToken: tokens.accessToken,
+          refreshToken: tokens.refreshToken,
+        },
+        user: user,
+      };
     } catch (error) {
       if (error instanceof Error) {
         console.error('Error occurred', error);

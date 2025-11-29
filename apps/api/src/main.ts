@@ -7,10 +7,10 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   const config = new DocumentBuilder()
-    .setTitle('Cohort360 Platform API')
-    .setDescription('Backend API for Cohort360 Platform')
+    .setTitle('Cohort360 AMS Platform API')
+    .setDescription('Backend API for Cohort360 AMS Platform')
     .setVersion('1.0')
-    .addTag('Attendance Management Platform')
+    .addTag('Academic Management System (AMS)')
     .addBearerAuth(
       {
         type: 'http',
@@ -31,7 +31,7 @@ async function bootstrap(): Promise<void> {
     },
   });
 
-  app.enableCors({ origin: process.env.CORS_ORGIN });
+  app.enableCors({ origin: process.env.CORS_ORGIN, credentials: true });
 
   const port = process.env.PORT ?? 5000;
   await app.listen(port);
