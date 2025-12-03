@@ -4,6 +4,7 @@ import { User } from '@prisma/client';
 export interface RequestWithUser extends Request {
   data?: string;
   user?: User;
+  cookies?: [];
 }
 
 export const CurrentUser = createParamDecorator(
