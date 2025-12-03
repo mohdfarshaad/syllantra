@@ -3,7 +3,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 export function Loading({ title }: { title: string }) {
   return (
-    <div className="flex w-full max-w-xs flex-col gap-4 [--radius:1rem]">
+    <div className="flex h-screen justify-center items-center">
       <Item variant="muted">
         <ItemMedia>
           <Spinner />
