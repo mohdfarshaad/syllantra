@@ -3,8 +3,8 @@ import {
   OrgUsersOnly,
   SuperAdminOnly,
 } from '@/core/roles-permissions/role.decorator';
-import { JwtAuthGuard } from '@/core/auth/guards/jwt-auth.gaurd';
-import { RolesGuard } from '@/core/roles-permissions/role.gaurd';
+import { JwtAuthGuard } from '@/core/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '@/core/roles-permissions/role.guard';
 import {
   Body,
   Controller,

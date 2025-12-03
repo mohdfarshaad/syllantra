@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -32,6 +33,7 @@ async function bootstrap(): Promise<void> {
   });
 
   app.enableCors({ origin: process.env.CORS_ORGIN, credentials: true });
+  app.use(cookieParser());
 
   const port = process.env.PORT ?? 5000;
   await app.listen(port);

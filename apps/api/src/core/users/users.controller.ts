@@ -21,8 +21,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { AdminsOnly, OrgAdminOnly } from '../roles-permissions/role.decorator';
-import { JwtAuthGuard } from '@/core/auth/guards/jwt-auth.gaurd';
-import { RolesGuard } from '../roles-permissions/role.gaurd';
+import { JwtAuthGuard } from '@/core/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../roles-permissions/role.guard';
 import { ApiFileFields } from '@/shared/decorators/api-file-field.decorator';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';

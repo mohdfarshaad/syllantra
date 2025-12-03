@@ -2,8 +2,8 @@ import {
   OrgAdminOnly,
   OrgUsersOnly,
 } from '@/core/roles-permissions/role.decorator';
-import { JwtAuthGuard } from '@/core/auth/guards/jwt-auth.gaurd';
-import { RolesGuard } from '@/core/roles-permissions/role.gaurd';
+import { JwtAuthGuard } from '@/core/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '@/core/roles-permissions/role.guard';
 import {
   Body,
   Controller,
@@ -46,7 +46,6 @@ export class StudentsController {
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiResponse({
     status: 200,
-    description: 'List of students with pagination',
     type: StudentReponseDto,
   })
   getAllStudents(
@@ -65,10 +64,8 @@ export class StudentsController {
   @ApiOperation({ summary: 'Get a Student by its ID' })
   @ApiResponse({
     status: 200,
-    description: 'Student retrieved successfully',
     type: StudentReponseDto,
   })
-  @ApiResponse({ status: 404, description: 'Organization not found' })
   async getStudentById(@Param('id') id: string) {
     return this.studentsService.findStudentById(id);
   }
@@ -78,12 +75,7 @@ export class StudentsController {
   @ApiOperation({ summary: 'Create a new student' })
   @ApiResponse({
     status: 201,
-    description: 'Student created successfully',
     type: StudentReponseDto,
-  })
-  @ApiResponse({
-    status: 409,
-    description: 'Student already exists',
   })
   async createStudent(
     @Body() createStudentDto: CreateStudentDto,
