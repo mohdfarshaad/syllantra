@@ -33,6 +33,8 @@ export class JwtRefreshStrategy extends PassportStrategy(
     try {
       const refreshToken = req.body?.refreshToken;
 
+      console.log('Refresh Token Receiving on refreshToken');
+
       if (!refreshToken) {
         throw new UnauthorizedException('Refresh token not provided');
       }

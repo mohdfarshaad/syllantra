@@ -1,8 +1,8 @@
 import { UsersService } from '@/core/users/users.service';
+import { RequestWithUser } from '@/shared/decorators/current-user.decorator';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
-import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 
 export interface TokenPayload {
@@ -23,8 +23,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        (request: any) => {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access
+        (request: RequestWithUser) => {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
           return request?.cookies?.['cohort_session_token'];
         },
         ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -37,16 +37,26 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(payload: TokenPayload) {
     try {
+      if (!payload.sub) {
+        throw new UnauthorizedException('Inavlid Token');
+      }
       const user = await this.usersService.findById(payload.sub);
 
-      if (!user || !user.isActive) {
-        throw new UnauthorizedException('User not found or inactive');
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      if (!user.isActive) {
+        throw new UnauthorizedException('User inactive');
       }
 
       return {
-        id: payload.sub,
-        username: payload.username,
+        id: user.id,
+        fullName: user.fullName,
+        username: user.username,
         email: payload.email,
+        avatarUrl: user.avatarUrl,
+        orgId: user.organizationId,
         role: payload.role,
       };
     } catch (error) {

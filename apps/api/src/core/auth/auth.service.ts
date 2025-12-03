@@ -130,9 +130,16 @@ export class AuthService {
   private async generateTokens(
     payload: TokenPayload,
   ): Promise<{ accessToken: string; refreshToken: string }> {
+    const refreshTokenPayload = {
+      sub: payload.sub,
+      email: payload.email,
+    };
     const [accessToken, refreshToken] = await Promise.all([
-      this.jwtService.signAsync(payload),
       this.jwtService.signAsync(payload, {
+        secret: this.configService.get<string>('JWT_SECRET'),
+        expiresIn: this.configService.get('JWT_EXPIRES_IN') || '15m',
+      }),
+      this.jwtService.signAsync(refreshTokenPayload, {
         secret:
           this.configService.get<string>('JWT_REFRESH_SECRET') ||
           'defaultRefreshSecret',
@@ -146,11 +153,9 @@ export class AuthService {
     };
   }
 
-  async refreshTokens(
-    userId: string,
-    refreshToken: string,
-  ): Promise<{
-    token: { accessToken: string; refreshToken: string };
+  async refreshTokens(refreshToken: string): Promise<{
+    accessToken: string;
+    refreshToken: string;
     user: User;
   }> {
     try {
@@ -158,28 +163,26 @@ export class AuthService {
         secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
       });
 
-      if (payload.sub !== userId) {
+      const user = await this.usersService.findById(payload.sub);
+
+      if (!user) {
         throw new UnauthorizedException('Invalid refresh token');
       }
-
-      const user = await this.usersService.findById(userId);
 
       if (!user || !user.isActive) {
         throw new UnauthorizedException('User not found or inactive');
       }
 
       const tokens = await this.generateTokens({
-        sub: userId,
+        sub: user.id,
         email: user.email,
         role: user.role,
         username: user.username,
       });
 
       return {
-        token: {
-          accessToken: tokens.accessToken,
-          refreshToken: tokens.refreshToken,
-        },
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
         user: user,
       };
     } catch (error) {
