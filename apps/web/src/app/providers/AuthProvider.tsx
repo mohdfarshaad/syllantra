@@ -1,25 +1,19 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { AuthAPI } from "@/lib/api/auth";
+import { User } from "@/lib/types/user.types";
+import { useRouter } from "next/navigation";
+import { createContext, useContext, useState, useEffect } from "react";
 import type { ReactNode } from "react";
-
-type User = {
-  id: string;
-  email: string;
-  username: string;
-  role: string;
-};
-
-type AuthTokens = {
-  accessToken: string;
-  refreshToken: string;
-};
 
 type AuthContextType = {
   user: User | null;
   loading: boolean;
-  login: (user: User, tokens: AuthTokens) => void;
+  error: string | null;
+  login: (data: { email: string; password: string }) => Promise<void>;
   logout: () => void;
+  fetchUser: () => Promise<void>;
+  clearError: () => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,57 +21,91 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
-  // Load session on mount
-  useEffect(() => {
-    let cancelled = false;
+  const fetchUser = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await AuthAPI.me();
 
-    async function loadSession() {
-      const token = localStorage.getItem("accessToken");
-      if (!token) {
-        if (!cancelled) setLoading(false);
-        return;
+      if (res.ok) {
+        const userData = await res.json();
+
+        setUser(userData);
+      } else if (res.status === 401) {
+        setUser(null);
+      } else {
+        setUser(null);
+        setError("Failed to load user data");
       }
-
-      try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        const data = await res.json();
-
-        if (!cancelled) {
-          setUser(data.data);
-          setLoading(false);
-        }
-      } catch (error) {
-        console.error(error);
-        if (!cancelled) setLoading(false);
-      }
+    } catch (error) {
+      console.error("❌ Error fetching user:", error);
+      setUser(null);
+      setError("Network error while fetching user data");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    loadSession();
-
-    return () => {
-      cancelled = true;
-    };
+  useEffect(() => {
+    fetchUser();
   }, []);
 
-  const login = (userData: User, tokens: AuthTokens) => {
-    localStorage.setItem("accessToken", tokens.accessToken);
-    localStorage.setItem("refreshToken", tokens.refreshToken);
-    setUser(userData);
+  const login = async (data: { email: string; password: string }) => {
+    setError(null);
+    try {
+      const res = await AuthAPI.login(data);
+
+      if (res.ok) {
+        const loginData = await res.json();
+
+        if (loginData.refreshToken) {
+          localStorage.setItem("refreshToken", loginData.refreshToken);
+        }
+        await fetchUser();
+
+        // Redirect to dashboard
+        router.push("/dashboard");
+      } else {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || "Login failed");
+      }
+    } catch (error: any) {
+      console.error("❌ Login error:", error);
+      setError(error.message || "Login failed");
+      throw error;
+    }
   };
 
-  const logout = () => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    setUser(null);
-    window.location.href = "/auth/login";
+  const logout = async () => {
+    try {
+      await AuthAPI.logout();
+    } catch (e) {
+      console.error("Logout failed:", e);
+    } finally {
+      localStorage.removeItem("refreshToken");
+      setUser(null);
+      setError(null);
+      router.push("/login");
+    }
   };
+
+  const clearError = () => setError(null);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        error,
+        login,
+        logout,
+        fetchUser,
+        clearError,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

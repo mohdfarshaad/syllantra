@@ -32,8 +32,8 @@ export default function LoginPage() {
 
       const data = await res.json();
 
-      localStorage.setItem("accessToken", data.data.tokens.accessToken);
-      localStorage.setItem("refreshToken", data.data.tokens.refreshToken);
+
+      localStorage.setItem("refreshToken", data.refreshToken);
 
       const meRes = await AuthAPI.me();
       if (!meRes.ok) {

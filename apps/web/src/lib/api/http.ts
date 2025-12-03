@@ -6,48 +6,67 @@ export async function http(
     body?: any;
   } = {}
 ) {
-  const accessToken = localStorage.getItem("accessToken");
-
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     ...options.headers,
   };
 
-  let res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${url}`, {
+  const fullUrl = `${process.env.NEXT_PUBLIC_API_URL}${url}`;
+
+  let res = await fetch(fullUrl, {
     ...options,
     headers,
+    credentials: "include",
   });
 
-  // Handle 401 by refreshing token
+  // Handle 401 Unauthorized - try to refresh token
   if (res.status === 401) {
+    console.log("🔄 Attempting token refresh...");
+
     const refreshToken = localStorage.getItem("refreshToken");
-    if (!refreshToken) return res;
-
-    const refreshRes = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken }),
-      }
-    );
-
-    if (!refreshRes.ok) {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
+    if (!refreshToken) {
+      console.log("❌ No refresh token available");
+      // Just return the 401 response - let components handle it
       return res;
     }
 
-    const newTokens = await refreshRes.json();
-    localStorage.setItem("accessToken", newTokens.accessToken);
-    localStorage.setItem("refreshToken", newTokens.refreshToken);
+    try {
+      const refreshRes = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refreshToken }),
+          credentials: "include",
+        }
+      );
 
-    // Retry original request with new access token
-    res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${url}`, {
-      ...options,
-      headers: { ...headers, Authorization: `Bearer ${newTokens.accessToken}` },
-    });
+      if (!refreshRes.ok) {
+        console.log("❌ Token refresh failed");
+        localStorage.removeItem("refreshToken");
+        return res;
+      }
+
+      const newTokens = await refreshRes.json();
+      console.log("✅ Token refresh successful");
+
+      const newRefreshToken: string = newTokens.data.data.refreshToken;
+
+      console.log(refreshRes);
+      console.log(newRefreshToken);
+
+      if (newRefreshToken) {
+        localStorage.setItem("refreshToken", newRefreshToken);
+      }
+
+      res = await fetch(fullUrl, {
+        ...options,
+        headers,
+        credentials: "include",
+      });
+    } catch (error) {
+      console.error("❌ Token refresh error:", error);
+    }
   }
 
   return res;

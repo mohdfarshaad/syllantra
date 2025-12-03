@@ -19,7 +19,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@/components": ["./src/components/*"],
+      "@/providers": ["./src/providers/*"]
     }
   },
   "include": [
@@ -31,7 +33,8 @@
     "**/*.mts",
     ".next\\dev/types/**/*.ts",
     ".next\\dev/types/**/*.ts",
-    "src/lib/utils.ts"
-, "src/lib/types/attendance.type.ts"  ],
+    "src/lib/utils.ts",
+    "src/lib/types/attendance.type.ts"
+  ],
   "exclude": ["node_modules"]
 }
