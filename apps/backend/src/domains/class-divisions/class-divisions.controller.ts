@@ -35,7 +35,7 @@ import { Permission } from '@/core/roles-permissions/permissions.enum';
 
 @UseGuards(RolesGuard, JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
-@Controller('class divisions')
+@Controller('class-divisions')
 @ApiTags('Class & Divisions Management - Org Admin Only')
 export class ClassDivisionsController {
   constructor(private readonly classDivisionsService: ClassDivisionsService) {}

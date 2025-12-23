@@ -1,6 +1,5 @@
 "use client";
 
-
 import { User } from "@/lib/types/user.types";
 import {
   Building2,
@@ -11,11 +10,17 @@ import {
   Calendar,
   BarChart3,
   School,
-  Sidebar,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarRail } from "./ui/sidebar";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarRail,
+} from "./ui/sidebar";
 
 interface AppSidebarProps {
   user: User;
@@ -23,35 +28,36 @@ interface AppSidebarProps {
 
 // Navigation items for each role
 const superAdminNav = [
-  { name: "Dashboard", href: "/dashboard/super-admin", icon: Home },
-  { name: "Schools", href: "/dashboard/super-admin/schools", icon: Building2 },
-  { name: "Users", href: "/dashboard/super-admin/users", icon: Users },
-  { name: "Settings", href: "/dashboard/super-admin/settings", icon: Settings },
+  { name: "Dashboard", href: "/super-admin", icon: Home },
+  { name: "Schools", href: "/super-admin/schools", icon: Building2 },
+  { name: "Settings", href: "/super-admin/settings", icon: Settings },
 ];
 
 const orgAdminNav = [
-  { name: "Dashboard", href: "/dashboard/org-admin", icon: Home },
-  { name: "Teachers", href: "/dashboard/org-admin/teachers", icon: Users },
-  { name: "Students", href: "/dashboard/org-admin/students", icon: Users },
-  { name: "Classes", href: "/dashboard/org-admin/classes", icon: BookOpen },
-  { name: "Subjects", href: "/dashboard/org-admin/subjects", icon: BookOpen },
-  { name: "Timetable", href: "/dashboard/org-admin/timetable", icon: Calendar },
-  { name: "Reports", href: "/dashboard/org-admin/reports", icon: BarChart3 },
-  { name: "Settings", href: "/dashboard/org-admin/settings", icon: Settings },
+  { name: "Dashboard", href: "/org-admin", icon: Home },
+  { name: "Teachers", href: "/org-admin/teachers", icon: Users },
+  { name: "Students", href: "/org-admin/students", icon: Users },
+  { name: "Classes", href: "/org-admin/class-divisions", icon: BookOpen },
+  { name: "Subjects", href: "/org-admin/subjects", icon: BookOpen },
+  { name: "Timetable", href: "/org-admin/timetable", icon: Calendar },
+  { name: "Reports", href: "/org-admin/reports", icon: BarChart3 },
+  { name: "Settings", href: "/org-admin/settings", icon: Settings },
 ];
 
 export function AppSidebar({ user }: AppSidebarProps) {
   const pathname = usePathname();
 
+  console.log("User Recived on App Sidebar", user.role);
+
   // Get navigation based on user role
-  const navItems = user.role === "SUPER_ADMIN" ? superAdminNav : orgAdminNav;
+  const navItems = user?.role === "SUPER_ADMIN" ? superAdminNav : orgAdminNav;
 
   return (
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-3">
           <School className="h-6 w-6 text-primary" />
-          <span className="text-lg font-semibold">EduManage</span>
+          <span className="text-lg font-semibold">Cohort360</span>
         </div>
       </SidebarHeader>
 

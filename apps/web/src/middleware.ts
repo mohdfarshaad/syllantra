@@ -1,36 +1,32 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PROTECTED_ROUTES = ["/dashboard"];
-const LOGIN_ROUTE = "/login";
+export const PUBLIC_ROUTES = ["/login"];
+const PROTECTED_ROUTES = ["/org-admin", "/super-admin"];
 
 const AUTH_COOKIE_NAME = "cohort_session_token";
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const sessionToken = request.cookies.get(AUTH_COOKIE_NAME);
 
-  const isProtectedRoute = PROTECTED_ROUTES.some((route) =>
+  const isPublic = PUBLIC_ROUTES.includes(pathname);
+  const isProtected = PROTECTED_ROUTES.some((route) =>
     pathname.startsWith(route)
   );
 
-  const sessionToken = request.cookies.get(AUTH_COOKIE_NAME);
-
-  if (isProtectedRoute) {
-    if (!sessionToken) {
-      const url = request.nextUrl.clone();
-      url.pathname = LOGIN_ROUTE;
-      return NextResponse.redirect(url);
-    }
-    return NextResponse.next();
-  }
-
-  if (pathname === LOGIN_ROUTE && sessionToken) {
+  if (isProtected && !sessionToken) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 
-  // Allow all other requests (e.g., public pages, API routes)
+  if (isPublic && sessionToken) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/org-admin";
+    return NextResponse.redirect(url);
+  }
+
   return NextResponse.next();
 }
 

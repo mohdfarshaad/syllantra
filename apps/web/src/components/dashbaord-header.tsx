@@ -22,7 +22,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
 
   const getWelcomeMessage = () => {
     if (user.role === "SUPER_ADMIN") return "System Administrator";
-    if (user.role === "ORG_ADMIN") return `School Admin - ${user?.fullName}`;
+    if (user.role === "ORG_ADMIN") return `School Admin - ${user.fullName}`;
     return "Welcome";
   };
 

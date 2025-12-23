@@ -2,6 +2,7 @@
 
 import { AuthAPI } from "@/lib/api/auth";
 import { User } from "@/lib/types/user.types";
+import { PUBLIC_ROUTES } from "@/middleware";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useState, useEffect } from "react";
 import type { ReactNode } from "react";
@@ -50,6 +51,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    const path = window.location.pathname;
+
+    if (PUBLIC_ROUTES.includes(path)) {
+      setLoading(false);
+      return;
+    }
     fetchUser();
   }, []);
 
@@ -66,15 +73,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         await fetchUser();
 
-        // Redirect to dashboard
-        router.push("/dashboard");
+        const role = user?.role;
+
+        if (role == "ORG_ADMIN") {
+          router.push("/org-admin");
+        } else if (role == "SUPER_ADMIN") {
+          router.push("/super-admin");
+        } else {
+          router.push("/login");
+        }
       } else {
         const errorData = await res.json().catch(() => ({}));
         throw new Error(errorData.message || "Login failed");
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error("❌ Login error:", error);
-      setError(error.message || "Login failed");
+      setError("Login failed");
       throw error;
     }
   };

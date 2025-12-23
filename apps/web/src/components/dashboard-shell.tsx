@@ -13,7 +13,7 @@ interface DashboardShellProps {
 export function DashboardShell({ user, children }: DashboardShellProps) {
   return (
     <SidebarProvider>
-      <div className="flex h-screen overflow-hidden">
+      <div className="flex h-screen overflow-hidden w-screen">
         {/* Dynamic Sidebar based on user role */}
         <AppSidebar user={user} />
 

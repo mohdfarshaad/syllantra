@@ -32,7 +32,6 @@ export default function LoginPage() {
 
       const data = await res.json();
 
-
       localStorage.setItem("refreshToken", data.refreshToken);
 
       const meRes = await AuthAPI.me();
@@ -42,15 +41,11 @@ export default function LoginPage() {
       }
 
       const userRes = await meRes.json();
-      console.log("me response:", userRes);
 
-      const user = userRes.data;
-      console.log("Navigating user with role:", user.role);
-
-      if (user.role === "SUPER_ADMIN") {
-        router.push("/dashboard/super-admin/");
-      } else if (user.role === "ORG_ADMIN") {
-        router.push("/dashboard/org-admin/");
+      if (userRes.role === "SUPER_ADMIN") {
+        router.push("/super-admin");
+      } else if (userRes.role === "ORG_ADMIN") {
+        router.push("/org-admin");
       } else {
         toast.error("Unauthorized role");
       }
@@ -61,12 +56,12 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="grid min-h-svh lg:grid-cols-2 bg-yellow-300">
+    <div className="grid min-h-svh lg:grid-cols-2 bg-[#A3D78A]">
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
           <a className="flex items-center gap-2 font-medium">
-            <div className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
-              <Calendar className="size-4" />
+            <div className=" text-primary-foreground flex size-6 items-center justify-center rounded-md">
+              <Image src="/logo.png" alt="logo" width={30} height={30} />
             </div>
             Cohort360
           </a>
@@ -81,7 +76,7 @@ export default function LoginPage() {
 
       <div className="bg-muted relative hidden lg:block">
         <Image
-          src="/images/gif1.gif"
+          src="/images/login.svg"
           alt="Image"
           fill
           className="object-cover dark:opacity-30"
