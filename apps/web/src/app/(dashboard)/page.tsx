@@ -1,15 +1,13 @@
 "use client";
 
-import { Loading } from "@/components/loading";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "../providers/AuthProvider";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { Loading } from "@/components/loading";
 
 export default function DashboardIndex() {
   const { user, loading } = useAuth();
   const router = useRouter();
-
-  console.log("User recived on the dashboard page:", user);
 
   useEffect(() => {
     if (!loading && user) {
@@ -19,15 +17,7 @@ export default function DashboardIndex() {
         router.replace("/dashboard/org-admin");
       }
     }
-  }, [user, loading, router]);
+  }, [loading, user, router]);
 
-  if (loading) {
-    return <Loading title="Redirecting to your dashboard..." />;
-  }
-
-  return (
-    <div className="flex items-center justify-center h-screen">
-      <div className="text-lg">Redirecting to your dashboard...</div>
-    </div>
-  );
+  return <Loading title="Redirecting to your dashboard..." />;
 }

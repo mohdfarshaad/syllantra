@@ -1,9 +1,9 @@
 import { UsersService } from '@/core/users/users.service';
-import { RequestWithUser } from '@/shared/decorators/current-user.decorator';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { jwtValidateRequest } from './jwt-refresh.strategy';
 
 export interface TokenPayload {
   sub: string;
@@ -23,7 +23,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        (request: RequestWithUser) => {
+        (request: jwtValidateRequest) => {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return
           return request?.cookies?.['cohort_session_token'];
         },

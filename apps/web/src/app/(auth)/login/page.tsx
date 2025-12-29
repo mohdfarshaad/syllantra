@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
 import { AuthAPI } from "@/lib/api/auth";
 import { toast } from "sonner";
-import { Calendar } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,10 +28,6 @@ export default function LoginPage() {
         toast.error("Invalid credentials");
         return;
       }
-
-      const data = await res.json();
-
-      localStorage.setItem("refreshToken", data.refreshToken);
 
       const meRes = await AuthAPI.me();
       if (!meRes.ok) {

@@ -1,9 +1,9 @@
 "use client";
 
-import { Loading } from "@/components/loading";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "../providers/AuthProvider";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { Loading } from "@/components/loading";
 import { DashboardShell } from "@/components/dashboard-shell";
 
 export default function DashboardLayout({
@@ -11,17 +11,20 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading, error } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!user && !loading) {
+    if (!loading && !user) {
       router.replace("/login");
     }
-  }, [user, loading, error, router]);
+  }, [loading, user, router]);
 
-  if (loading || !user) {
-    return <Loading title="Loading your dashboard...📊" />;
+  if (loading) {
+    return <Loading title="Loading your dashboard..." />;
   }
+
+  if (!user) return null;
+
   return <DashboardShell user={user}>{children}</DashboardShell>;
 }

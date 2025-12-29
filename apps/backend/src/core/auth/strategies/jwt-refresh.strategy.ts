@@ -5,9 +5,10 @@ import { ConfigService } from '@nestjs/config';
 import { TokenPayload } from './jwt.strategy';
 import { UsersService } from '@/core/users/users.service';
 
-interface jwtValidateRequest {
-  body: {
-    refreshToken: string;
+export interface jwtValidateRequest extends Request {
+  cookies: {
+    cohort_access_token: string;
+    cohort_refresh_token: string;
   };
 }
 
@@ -21,7 +22,9 @@ export class JwtRefreshStrategy extends PassportStrategy(
     private usersService: UsersService,
   ) {
     super({
-      jwtFromRequest: ExtractJwt.fromBodyField('refreshToken'),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        (req: jwtValidateRequest) => req?.cookies?.cohort_refresh_token,
+      ]),
       ignoreExpiration: false,
       secretOrKey:
         configService.get<string>('JWT_REFRESH_SECRET') || 'defaultsecretkey',
@@ -31,7 +34,7 @@ export class JwtRefreshStrategy extends PassportStrategy(
 
   async validate(req: jwtValidateRequest, payload: TokenPayload) {
     try {
-      const refreshToken = req.body?.refreshToken;
+      const refreshToken = req.cookies?.cohort_refresh_token;
 
       console.log('Refresh Token Receiving on refreshToken');
 

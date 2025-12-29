@@ -5,7 +5,9 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Req,
   Res,
+  UnauthorizedException,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -19,11 +21,11 @@ import { LoginUserDto } from './dto/login-user.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import * as client from '@prisma/client';
 import { Public } from '@/shared/decorators/public.decorator';
-import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { JwtService } from '@nestjs/jwt';
 import { AuthResponseDto } from './dto/auth-response.dto';
 import { UserResponseDto } from '../users/dto/user-response-dto';
 import { type Response } from 'express';
+import type { jwtValidateRequest } from './strategies/jwt-refresh.strategy';
 
 @ApiTags('Authentication - Powered by JsonWebTokens')
 @Controller('auth')
@@ -45,6 +47,20 @@ export class AuthController {
       expires: expiryDate,
       path: '/',
     });
+  }
+
+  private setRefreshToken(response: Response, token: string) {
+    {
+      const sevenDays = 7 * 24 * 60 * 60 * 1000;
+
+      response.cookie('cohort_refresh_token', token, {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'none',
+        maxAge: sevenDays,
+        path: '/auth/refresh',
+      });
+    }
   }
 
   @Post('register')
@@ -74,9 +90,10 @@ export class AuthController {
     const { tokens, user } = await this.authService.login(loginDto);
 
     this.setTokenCookie(response, tokens.accessToken);
+    this.setRefreshToken(response, tokens.refreshToken);
+
     return {
       user,
-      refreshToken: tokens.refreshToken,
     };
   }
 
@@ -104,6 +121,8 @@ export class AuthController {
     return user;
   }
 
+  // TODO: This refresh logic is based on cookie and only for web . keep seperate when mobile is ready
+
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Refresh access token' })
@@ -112,16 +131,21 @@ export class AuthController {
     type: AuthResponseDto,
   })
   async refreshTokens(
-    @Body() refreshTokenDto: RefreshTokenDto,
-    @Res({ passthrough: true }) response: Response,
+    @Req() req: jwtValidateRequest,
+    @Res({ passthrough: true }) res: Response,
   ) {
-    const refreshResult = await this.authService.refreshTokens(
-      refreshTokenDto.refreshToken,
-    );
+    const refreshToken = req.cookies.cohort_refresh_token;
 
-    this.setTokenCookie(response, refreshResult.accessToken);
+    console.log(refreshToken);
 
-    return refreshResult;
+    if (!refreshToken) {
+      throw new UnauthorizedException();
+    }
+    const { accessToken } = await this.authService.refreshTokens(refreshToken);
+
+    this.setTokenCookie(res, accessToken);
+
+    return { success: true };
   }
 
   @Post('logout')
