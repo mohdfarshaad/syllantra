@@ -5,50 +5,56 @@ import { useRouter } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
 import { AuthAPI } from "@/lib/api/auth";
 import { toast } from "sonner";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/app/providers/AuthProvider";
+import { Loading } from "@/components/loading";
 
 export default function LoginPage() {
+  const { login, user, loading } = useAuth();
   const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user && !loading) {
+      if (user.role == "SUPER_ADMIN") {
+        router.push("/super-admin");
+      } else if (user.role == "ORG_ADMIN") {
+        router.push("/org-admin");
+      } else {
+        router.push("/dashboard");
+      }
+    }
+  }, [user, loading, router]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    setIsSubmitting(true);
+
     const form = new FormData(e.currentTarget);
-    const email = form.get("email") as string | null;
-    const password = form.get("password") as string | null;
+    const email = form.get("email") as string;
+    const password = form.get("password") as string;
 
     if (!email || !password) {
       toast.error("Email and password are required");
+      setIsSubmitting(false);
       return;
     }
 
     try {
-      const res = await AuthAPI.login({ email, password });
-
-      if (!res.ok) {
-        toast.error("Invalid credentials");
-        return;
-      }
-
-      const meRes = await AuthAPI.me();
-      if (!meRes.ok) {
-        toast.error("Authentication failed");
-        return;
-      }
-
-      const userRes = await meRes.json();
-
-      if (userRes.role === "SUPER_ADMIN") {
-        router.push("/super-admin");
-      } else if (userRes.role === "ORG_ADMIN") {
-        router.push("/org-admin");
-      } else {
-        toast.error("Unauthorized role");
-      }
+      await login({ email, password });
+      toast.success("Login Successful!");
     } catch (err) {
       console.error(err);
-      toast.error("Something went wrong");
+      toast.error("Login failed. Please check your credintials");
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
+  if (loading) {
+    return <Loading title="Checking Authentication" />;
+  }
 
   return (
     <div className="grid min-h-svh lg:grid-cols-2 bg-[#A3D78A]">
@@ -64,7 +70,7 @@ export default function LoginPage() {
 
         <div className="flex flex-1 items-center justify-center bg-gray-100 rounded-3xl">
           <div className="w-full max-w-xs">
-            <LoginForm onSubmit={handleSubmit} />
+            <LoginForm onSubmit={handleSubmit} isSubmitting={isSubmitting} />
           </div>
         </div>
       </div>

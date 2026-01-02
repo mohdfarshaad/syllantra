@@ -2,8 +2,14 @@
 
 import { AuthAPI } from "@/lib/api/auth";
 import { User } from "@/lib/types/user.types";
-import { createContext, useContext, useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
+import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 type AuthContextType = {
@@ -21,36 +27,67 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const pathname = usePathname();
 
-  const fetchUser = async () => {
+  const fetchUser = useCallback(async (skipLoading = false) => {
+    if (!skipLoading) setLoading(true);
     try {
       const res = await AuthAPI.me();
+
+      console.log("Auth Status:", res.status);
+
       if (res.ok) {
-        setUser(await res.json());
+        const userData = await res.json();
+        console.log("User Data:", userData);
+        setUser(userData);
       } else {
+        console.log("No user found, status", res.status);
         setUser(null);
       }
-    } catch {
+    } catch (error) {
+      console.error("Auth error", error);
       setUser(null);
     } finally {
-      setLoading(false);
+      if (!skipLoading) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchUser();
-  }, []);
+  }, [fetchUser]);
+
+  useEffect(() => {
+    if (pathname !== "/login") {
+      fetchUser(true);
+    }
+  }, [pathname, fetchUser]);
 
   const login = async (data: { email: string; password: string }) => {
     setError(null);
+
     const res = await AuthAPI.login(data);
     if (!res.ok) {
       setError("Login failed");
       throw new Error("Login failed");
     }
 
-    // cookies are set by backend
-    router.replace("/dashboard");
+    const userRes = await AuthAPI.me();
+    if (!userRes.ok) {
+      throw new Error("Failed to fetch user");
+    }
+
+    const userData: User = await userRes.json();
+    setUser(userData);
+
+    if (userData.role == "SUPER_ADMIN") {
+      router.replace("/super-admin");
+    } else if (userData.role == "ORG_ADMIN") {
+      router.replace("/org-admin");
+    } else {
+      router.replace("/dashboard");
+    }
+    
+    router.refresh();
   };
 
   const logout = async () => {

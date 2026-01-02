@@ -10,10 +10,15 @@ import { Input } from "@/components/ui/input";
 
 type LoginFormProps = {
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+  isSubmitting: boolean;
   className?: string;
 };
 
-export function LoginForm({ onSubmit, className }: LoginFormProps) {
+export function LoginForm({
+  onSubmit,
+  isSubmitting = false,
+  className,
+}: LoginFormProps) {
   return (
     <form className={cn("flex flex-col gap-6", className)} onSubmit={onSubmit}>
       <FieldGroup>
@@ -46,7 +51,9 @@ export function LoginForm({ onSubmit, className }: LoginFormProps) {
         </Field>
 
         <Field>
-          <Button type="submit">Login</Button>
+          <Button type="submit">
+            {isSubmitting ? "Loggin in.." : "Login"}
+          </Button>
         </Field>
 
         <FieldSeparator />
