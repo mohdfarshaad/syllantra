@@ -1,8 +1,17 @@
+export enum OrgType {
+  SCHOOL = "SCHOOL",
+  COLLEGE = "COLLEGE",
+}
+
+export interface OrganizationReponse {
+  data: Organization;
+}
+
 export interface Organization {
-  id: string;
-  title: string;
+  id?: string;
+  title?: string;
   bio?: string;
-  type?: string;
+  type?: OrgType;
   affiliation?: string;
   registrationCode?: string;
   email?: string;
@@ -19,9 +28,5 @@ export interface Organization {
   adminPhone?: string;
   academicYear?: string;
   timezone?: string;
-  preferredLang?: string;
   logoUrl?: string;
-  verificationDoc?: string;
-  createdAt: Date;
-  updatedAt: Date;
 }
