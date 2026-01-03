@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { OrgType } from '@prisma/client';
 import {
   IsEmail,
@@ -19,7 +19,7 @@ export class CreateOrganizationDto {
 
   @IsString()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'A premier CBSE-affiliated institution.',
     description: 'Brief description or bio of the organization',
   })
@@ -27,17 +27,23 @@ export class CreateOrganizationDto {
 
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'School', description: 'Type of organization' })
+  @ApiPropertyOptional({
+    example: 'School',
+    description: 'Type of organization',
+  })
   type?: OrgType;
 
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'CBSE', description: 'Affiliation or board name' })
+  @ApiPropertyOptional({
+    example: 'CBSE',
+    description: 'Affiliation or board name',
+  })
   affiliation?: string;
 
   @IsString()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'SCH12345',
     description: 'Official registration or institution code',
   })
@@ -45,7 +51,7 @@ export class CreateOrganizationDto {
 
   @IsEmail()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'info@greenfield.edu',
     description: 'Official contact email',
   })
@@ -53,7 +59,7 @@ export class CreateOrganizationDto {
 
   @IsString()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: '+91 9876543210',
     description: 'Primary contact number',
   })
@@ -61,7 +67,7 @@ export class CreateOrganizationDto {
 
   @IsUrl()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'https://greenfield.edu',
     description: 'Official website URL',
   })
@@ -69,7 +75,7 @@ export class CreateOrganizationDto {
 
   @IsString()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: '123 Main Road, Malappuram',
     description: 'Full address of the institution',
   })
@@ -77,27 +83,27 @@ export class CreateOrganizationDto {
 
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'Malappuram', description: 'City location' })
+  @ApiPropertyOptional({ example: 'Malappuram', description: 'City location' })
   city?: string;
 
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'Kerala', description: 'State or region' })
+  @ApiPropertyOptional({ example: 'Kerala', description: 'State or region' })
   state?: string;
 
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: '676505', description: 'Postal or ZIP code' })
+  @ApiPropertyOptional({ example: '676505', description: 'Postal or ZIP code' })
   postalCode?: string;
 
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'India', description: 'Country name' })
+  @ApiPropertyOptional({ example: 'India', description: 'Country name' })
   country?: string;
 
   @IsString()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'Dr. Ramesh Nair',
     description: 'Principal or head of the institution',
   })
@@ -105,7 +111,7 @@ export class CreateOrganizationDto {
 
   @IsString()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'Farhan Ali',
     description: 'Admin or manager responsible for app access',
   })
@@ -113,7 +119,7 @@ export class CreateOrganizationDto {
 
   @IsEmail()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'admin@greenfield.edu',
     description: 'Admin contact email',
   })
@@ -121,7 +127,7 @@ export class CreateOrganizationDto {
 
   @IsString()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: '+91 9998887776',
     description: 'Admin phone number',
   })
@@ -129,17 +135,17 @@ export class CreateOrganizationDto {
 
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: '2025-2026', description: 'Academic year' })
+  @ApiPropertyOptional({ example: '2025-2026', description: 'Academic year' })
   academicYear?: string;
 
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'Asia/Kolkata', description: 'Timezone' })
+  @ApiPropertyOptional({ example: 'Asia/Kolkata', description: 'Timezone' })
   timezone?: string;
 
   @IsUrl()
   @IsOptional()
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'https://cdn.cohort360.app/logos/greenfield.png',
     description: 'Logo image URL',
   })
