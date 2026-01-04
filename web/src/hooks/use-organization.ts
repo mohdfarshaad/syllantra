@@ -7,7 +7,7 @@ interface useOrganizationReturn {
   organizations: Organization[] | null;
   loading: boolean;
   error: string | null;
-  fetchOrganization: (id: string) => Promise<void>;
+  fetchOrganizationById: (id: string) => Promise<void>;
   fetchOrganizations: () => Promise<void>;
   createOrganization: (data: Organization) => Promise<Organization>;
   updateOrganization: (id: string, data: Organization) => Promise<boolean>;
@@ -23,7 +23,7 @@ export function useOrganization(initialId?: string): useOrganizationReturn {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchOrganization = useCallback(async (id: string) => {
+  const fetchOrganizationById = useCallback(async (id: string) => {
     setLoading(true);
     setError(null);
 
@@ -166,16 +166,16 @@ export function useOrganization(initialId?: string): useOrganizationReturn {
 
   useEffect(() => {
     if (initialId) {
-      fetchOrganization(initialId);
+      fetchOrganizationById(initialId);
     }
-  }, [initialId, fetchOrganization]);
+  }, [initialId, fetchOrganizationById]);
 
   return {
     organization,
     organizations,
     loading,
     error,
-    fetchOrganization,
+    fetchOrganizationById,
     fetchOrganizations,
     createOrganization,
     updateOrganization,
