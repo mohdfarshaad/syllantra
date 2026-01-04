@@ -4,9 +4,9 @@ import type { NextRequest } from "next/server";
 export const PUBLIC_ROUTES = ["/login"];
 const PROTECTED_ROUTES = ["/org-admin", "/super-admin"];
 
-const AUTH_COOKIE_NAME = "cohort_session_token";
+const AUTH_COOKIE_NAME = "cohort_access_token";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const sessionToken = request.cookies.get(AUTH_COOKIE_NAME);
 
