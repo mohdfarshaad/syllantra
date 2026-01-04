@@ -24,16 +24,17 @@ import {
 function SchoolDetailPage() {
   const { id } = useParams();
   const router = useRouter();
-  const { loading, error, organization, fetchOrganization } = useOrganization();
+  const { loading, error, organization, fetchOrganizationById } =
+    useOrganization();
 
   useEffect(() => {
     if (id) {
-      fetchOrganization(id as string);
+      fetchOrganizationById(id as string);
     }
-  }, [fetchOrganization, id]);
+  }, [fetchOrganizationById, id]);
 
   const handleEdit = () => {
-    router.push(`/super-admin/schools/${id}/edit/`);
+    router.push(`/super-admin/schools/${id}/edit`);
   };
 
   const handleBack = () => {

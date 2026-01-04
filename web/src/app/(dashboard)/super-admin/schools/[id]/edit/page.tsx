@@ -7,18 +7,18 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-export default function EditSchoolPage() {
+function EditSchoolPage() {
   const { id } = useParams();
   const router = useRouter();
-  const { loading, organization, fetchOrganization, updateOrganization } =
+  const { loading, organization, fetchOrganizationById, updateOrganization } =
     useOrganization();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (id) {
-      fetchOrganization(id as string);
+      fetchOrganizationById(id as string);
     }
-  }, [fetchOrganization, id]);
+  }, [fetchOrganizationById, id]);
 
   const handleSubmit = async (data: Record<string, unknown>) => {
     if (!id) return;
@@ -61,3 +61,5 @@ export default function EditSchoolPage() {
     />
   );
 }
+
+export default EditSchoolPage;
