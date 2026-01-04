@@ -25,7 +25,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       jwtFromRequest: ExtractJwt.fromExtractors([
         (request: jwtValidateRequest) => {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-          return request?.cookies?.['cohort_session_token'];
+          return request?.cookies?.['cohort_access_token'];
         },
         ExtractJwt.fromAuthHeaderAsBearerToken(),
       ]),

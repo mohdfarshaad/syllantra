@@ -40,7 +40,7 @@ export class AuthController {
     const oneHourInMs = 60 * 60 * 1000;
     const expiryDate = new Date(Date.now() + oneHourInMs);
 
-    response.cookie('cohort_session_token', token, {
+    response.cookie('cohort_access_token', token, {
       httpOnly: true,
       secure: false,
       sameSite: 'lax',
@@ -121,7 +121,16 @@ export class AuthController {
     return user;
   }
 
-  // TODO: This refresh logic is based on cookie and only for web . keep seperate when mobile is ready
+  @Get('validate')
+  async validateSession(@Req() req: jwtValidateRequest) {
+    const token = req.cookies?.cohort_access_token;
+
+    if (!token) {
+      throw new UnauthorizedException('No session');
+    }
+
+    return await this.authService.validateSession(token);
+  }
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
@@ -161,9 +170,9 @@ export class AuthController {
   ) {
     await this.authService.logout(user.id);
 
-    response.clearCookie('cohort_session_token', {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
+    response.clearCookie('cohort_access_token', {
+      httpOnly: true,
+      secure: false,
       sameSite: 'lax',
       path: '/',
     });
