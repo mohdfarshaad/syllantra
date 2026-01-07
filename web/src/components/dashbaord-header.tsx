@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Bell, User as UserIcon, LogOut, Settings } from "lucide-react";
 import { User } from "@/lib/types/user.types";
 import { useAuth } from "@/app/providers/AuthProvider";
+import { SidebarTrigger } from "./ui/sidebar";
+import { usePathname } from "next/navigation";
 
 interface DashboardHeaderProps {
   user: User;
@@ -19,7 +21,7 @@ interface DashboardHeaderProps {
 
 export function DashboardHeader({ user }: DashboardHeaderProps) {
   const { logout } = useAuth();
-
+  const path = usePathname();
   const getWelcomeMessage = () => {
     if (user.role === "SUPER_ADMIN") return "System Administrator";
     if (user.role === "ORG_ADMIN") return `School Admin - ${user.fullName}`;
@@ -28,9 +30,9 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
 
   return (
     <header className="flex h-16 items-center justify-between border-b bg-background px-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">{getWelcomeMessage()}</p>
+      <div className="flex">
+        <SidebarTrigger />
+        <h1 className="text-xl font-italic">{path}</h1>
       </div>
 
       <div className="flex items-center gap-4">

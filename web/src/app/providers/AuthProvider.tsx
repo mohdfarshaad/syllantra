@@ -86,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       router.replace("/dashboard");
     }
-    
+
     router.refresh();
   };
 
