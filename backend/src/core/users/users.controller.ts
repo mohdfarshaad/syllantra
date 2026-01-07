@@ -73,10 +73,6 @@ export class UsersController {
     description: 'User retrived successfully',
     type: UserResponseDto,
   })
-  @ApiResponse({
-    status: 400,
-    description: 'User not found',
-  })
   getUserByid(@Param('id') userId: string) {
     return this.usersService.findById(userId);
   }
@@ -91,17 +87,8 @@ export class UsersController {
     description: 'User created successfully',
     type: UserResponseDto,
   })
-  @ApiResponse({
-    status: 409,
-    description: 'User already exists',
-  })
-  @ApiResponse({
-    status: 403,
-    description: 'Forbidden: Not your user',
-  })
   createUser(@Body() createUserDto: CreateUserDto, @CurrentUser() user: User) {
-    const orgId = user.organizationId || undefined;
-    return this.usersService.createUser(createUserDto, orgId, user);
+    return this.usersService.createUser(createUserDto, user);
   }
 
   @Put(':id')
@@ -112,14 +99,6 @@ export class UsersController {
     status: 201,
     description: 'User created successfully',
     type: UserResponseDto,
-  })
-  @ApiResponse({
-    status: 409,
-    description: 'User already exists',
-  })
-  @ApiResponse({
-    status: 403,
-    description: 'Forbidden: Not your user',
   })
   updateUser(
     @Body() updateUserDto: UpdateUserDto,
@@ -158,8 +137,6 @@ export class UsersController {
   @ApiOperation({ summary: 'Delete user' })
   @Delete(':id')
   @ApiResponse({ status: 200, description: 'User deleted successfully' })
-  @ApiResponse({ status: 403, description: 'Forbidden: Not your user' })
-  @ApiResponse({ status: 404, description: 'User not found' })
   deleteUser(@Param('id') targetUserId: string) {
     return this.usersService.delete(targetUserId);
   }

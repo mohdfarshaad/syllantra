@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
-import { AuthAPI } from "@/lib/api/auth";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/app/providers/AuthProvider";

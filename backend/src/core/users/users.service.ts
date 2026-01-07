@@ -27,7 +27,6 @@ export class UsersService {
 
   async createUser(
     createUserDto: CreateUserDto,
-    orgId?: string,
     currentUser?: User,
   ): Promise<User> {
     let userRole: Role = Role.TEACHER;
@@ -42,7 +41,6 @@ export class UsersService {
       if (createUserDto.role !== 'TEACHER') {
         throw new ForbiddenException('Super Admin can only create Org Admins');
       }
-      orgId = currentUser.organizationId || undefined;
       userRole = createUserDto.role || Role.TEACHER;
     }
     const existingUser = (await this.prisma.user.findUnique({
@@ -53,7 +51,11 @@ export class UsersService {
       throw new ConflictException('User with this email already exists');
     }
 
-    const hashedPassword = await bcrypt.hash(createUserDto.password, 12);
+    const saltRoundes = 12;
+    const hashedPassword = await bcrypt.hash(
+      createUserDto.password || createUserDto.username,
+      saltRoundes,
+    );
 
     return this.prisma.user.create({
       data: {
@@ -63,7 +65,6 @@ export class UsersService {
         role: userRole,
         isActive: true,
         passwordHash: hashedPassword,
-        organizationId: orgId,
       },
     });
   }

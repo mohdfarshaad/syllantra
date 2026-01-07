@@ -193,6 +193,28 @@ export class AuthService {
     }
   }
 
+  async validateSession(accessToken: string) {
+    try {
+      const payload: TokenPayload = this.jwtService.verify(accessToken, {
+        secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
+      });
+
+      const user = await this.usersService.findById(payload.sub);
+
+      if (!user) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+
+      return {
+        valid: true,
+        user,
+      };
+    } catch (error) {
+      console.error(error);
+      throw new UnauthorizedException('Invalid session');
+    }
+  }
+
   async resetPassword(
     userId: string,
     changePasswordDto: ChangePasswordDto,

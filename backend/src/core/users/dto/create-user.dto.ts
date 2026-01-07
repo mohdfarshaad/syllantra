@@ -51,6 +51,12 @@ export class CreateUserDto {
   @IsEnum(Role)
   role?: Role;
 
+  @ApiPropertyOptional({
+    example: 'abc-123',
+    description: 'Organization ID',
+  })
+  orgId?: string;
+
   @ApiProperty({ type: 'string', format: 'binary', required: false })
   avatar?: any;
 }
