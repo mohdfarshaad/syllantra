@@ -36,7 +36,6 @@ export async function http(
 
     if (!refreshRes.ok) {
       console.log("❌ Token refresh failed");
-      return res;
     }
 
     console.log("✅ Token refresh successful");

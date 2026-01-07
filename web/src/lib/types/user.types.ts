@@ -1,12 +1,13 @@
 export enum UserRole {
   SUPER_ADMIN = "SUPER_ADMIN",
   ORG_ADMIN = "ORG_ADMIN",
+  TEACHER = "TEACHER",
 }
 
 export interface User {
-  id: string;
+  id?: string;
   role: UserRole;
-  fullName: string;
+  fullName?: string;
   username: string;
   email: string;
   avatarUrl?: string;
