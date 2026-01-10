@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 
-class TimeTable extends StatefulWidget {
-  const TimeTable({super.key});
+class Schedule extends StatefulWidget {
+  const Schedule({super.key});
 
   @override
-  State<TimeTable> createState() => _TimeTableState();
+  State<Schedule> createState() => _ScheduleState();
 }
 
-class _TimeTableState extends State<TimeTable> {
+class _ScheduleState extends State<Schedule> {
   final DateTime _focusedDay = DateTime.now();
-  DateTime? _selectedDay;
+  // DateTime? _selectedDay;
 
   @override
   Widget build(BuildContext context) {
