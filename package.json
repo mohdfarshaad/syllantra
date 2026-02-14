@@ -10,13 +10,13 @@
   },
   "devDependencies": {
     "prettier": "^3.7.4",
-    "turbo": "^2.8.7",
+    "turbo": "^2.8.8",
     "typescript": "5.9.2"
   },
   "engines": {
     "node": ">=18"
   },
-  "packageManager": "bun@1.1.30",
+  "packageManager": "npm@10.9.0",
   "workspaces": [
     "apps/*",
     "packages/*"
