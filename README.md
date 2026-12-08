@@ -5,6 +5,23 @@ Platform administrators oversee institutions, institution administrators manage
 their own staff and academic data, and teachers work within their institution's
 attendance and timetable workflows.
 
+## Screenshots
+
+### Super Admin Dashboard
+![Super Admin Dashboard](docs/screenshots/super_admin_dashboard.png)
+
+### Institution Admin Dashboard
+![Institution Admin Dashboard](docs/screenshots/org_admin_dashboard.png)
+
+### Teacher Dashboard
+![Teacher Dashboard](docs/screenshots/teacher_dashboard.png)
+
+### Timetable Management
+![Timetable Management](docs/screenshots/timetable.png)
+
+### Attendance Management
+![Attendance Management](docs/screenshots/attendance.png)
+
 ## Repository layout
 
 ```

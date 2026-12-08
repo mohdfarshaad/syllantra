@@ -20,7 +20,7 @@ enum Role {
   TEACHER
 }
 
-enum OrgType{
+enum OrgType {
   SCHOOL
   COLLEGE
 }
@@ -50,73 +50,72 @@ enum ReportStatus {
 // -------------------------------------------------------------------
 
 model Organization {
-  id               String          @id @default(uuid())
-  title            String          @db.VarChar(200)        
-  type             OrgType?        @default(SCHOOL)        
-  affiliation      String?         @db.VarChar(100)        
-  registrationCode String?         @db.VarChar(100)        
-  bio              String?         @db.VarChar(300)    
+  id               String   @id @default(uuid())
+  title            String   @db.VarChar(200)
+  type             OrgType? @default(SCHOOL)
+  affiliation      String?  @db.VarChar(100)
+  registrationCode String?  @db.VarChar(100)
+  bio              String?  @db.VarChar(300)
 
   // Contact Details
-  email            String?         @db.VarChar(150)
-  phone            String?         @db.VarChar(20)
-  website          String?         @db.VarChar(150)
-  address          String?         @db.VarChar(255)
-  city             String?         @db.VarChar(100)
-  state            String?         @db.VarChar(100)
-  postalCode       String?         @db.VarChar(20)
-  country          String?         @db.VarChar(100)
+  email      String? @db.VarChar(150)
+  phone      String? @db.VarChar(20)
+  website    String? @db.VarChar(150)
+  address    String? @db.VarChar(255)
+  city       String? @db.VarChar(100)
+  state      String? @db.VarChar(100)
+  postalCode String? @db.VarChar(20)
+  country    String? @db.VarChar(100)
 
   // Administrative Info
-  principalName    String?         @db.VarChar(100)
-  adminName        String?         @db.VarChar(100)
-  adminEmail       String?         @db.VarChar(150)
-  adminPhone       String?         @db.VarChar(20)
+  principalName String? @db.VarChar(100)
+  adminName     String? @db.VarChar(100)
+  adminEmail    String? @db.VarChar(150)
+  adminPhone    String? @db.VarChar(20)
 
   // Configuration
-  academicYear     String?         @db.VarChar(20)         
-  timezone         String?         @db.VarChar(50)         
-  logoUrl          String?         @db.VarChar(255)      
+  academicYear String? @db.VarChar(20)
+  timezone     String? @db.VarChar(50)
+  logoUrl      String? @db.VarChar(255)
 
   // Onboarding review
-  status           OrganizationStatus @default(APPROVED)
-  reviewNote       String?         @db.VarChar(300)
-  approvedAt       DateTime?       @map("approved_at")
+  status     OrganizationStatus @default(APPROVED)
+  reviewNote String?            @db.VarChar(300)
+  approvedAt DateTime?          @map("approved_at")
 
   // Metadata
-  createdAt        DateTime        @default(now()) @map("created_at")
-  updatedAt        DateTime        @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  users            User[]
-  classDivisions   ClassDivision[]
-  subjects         Subject[]
-  reports          Report[]
+  users          User[]
+  classDivisions ClassDivision[]
+  subjects       Subject[]
+  reports        Report[]
 
   @@map("organizations")
 }
 
-
 model User {
-  id               String          @id @default(uuid())
-  role             Role
-  fullName         String           @db.Text
-  username         String          @unique @db.VarChar(100)
-  email            String          @unique @db.VarChar(150)
-  passwordHash     String          @map("password_hash") @db.VarChar(255)
-  avatarUrl        String?         @map("avatar_url") @db.Text
-  isActive         Boolean         @default(false) @map("is_active")
-  lastLoginAt      DateTime?       @map("last_login_at")
-  refreshToken     String?         @map("refresh_token") @db.VarChar(255)
-  createdAt        DateTime        @default(now()) @map("created_at")
-  updatedAt        DateTime        @updatedAt @map("updated_at")
+  id           String    @id @default(uuid())
+  role         Role
+  fullName     String    @db.Text
+  username     String    @unique @db.VarChar(100)
+  email        String    @unique @db.VarChar(150)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  avatarUrl    String?   @map("avatar_url") @db.Text
+  isActive     Boolean   @default(false) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  refreshToken String?   @map("refresh_token") @db.VarChar(255)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
 
   // Relations
-  organizationId   String?         @map("organization_id")
-  organization     Organization?   @relation(fields: [organizationId], references: [id])
-  timeTables       TimeTable[]     @relation("TeacherTimeTable")
-  reportsGenerated Report[]        @relation("ReportGenerator")
-  
+  organizationId   String?       @map("organization_id")
+  organization     Organization? @relation(fields: [organizationId], references: [id])
+  timeTables       TimeTable[]   @relation("TeacherTimeTable")
+  reportsGenerated Report[]      @relation("ReportGenerator")
+
   @@map("users")
 }
 
@@ -125,58 +124,58 @@ model User {
 // -------------------------------------------------------------------
 
 model ClassDivision {
-  id               String          @id @default(uuid())
-  gradeLevel       String          @db.VarChar(50)
-  divisionName     String          @db.VarChar(50)
-  fullName         String          @db.VarChar(100)
-  
-  organizationId   String          @map("organization_id")
-  organization     Organization    @relation(fields: [organizationId], references: [id])
+  id           String @id @default(uuid())
+  gradeLevel   String @db.VarChar(50)
+  divisionName String @db.VarChar(50)
+  fullName     String @db.VarChar(100)
 
-  createdAt        DateTime        @default(now()) @map("created_at")
-  updatedAt        DateTime        @updatedAt @map("updated_at")
+  organizationId String       @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  students         Student[]
-  timeTables       TimeTable[]
-  attendances      Attendance[]
+  students    Student[]
+  timeTables  TimeTable[]
+  attendances Attendance[]
 
-  @@unique([organizationId, gradeLevel, divisionName]) 
+  @@unique([organizationId, gradeLevel, divisionName])
   @@index([organizationId])
   @@map("class_divisions")
 }
 
 model Student {
-  id                  String          @id @default(uuid())
-  fullName            String                 @db.Text
-  rollNumber          String          @db.VarChar(20)
-  imageUrl            String?         @map("image_url") @db.Text
-  admissionNumber     String          @unique @map("admission_number") @db.VarChar(50)
-  dateOfBirth         DateTime?
-  guardianName        String?
-  guardianContact     String?
-  admissionDate       DateTime?       @map("admission_date")
-  
+  id              String    @id @default(uuid())
+  fullName        String    @db.Text
+  rollNumber      String    @db.VarChar(20)
+  imageUrl        String?   @map("image_url") @db.Text
+  admissionNumber String    @unique @map("admission_number") @db.VarChar(50)
+  dateOfBirth     DateTime?
+  guardianName    String?
+  guardianContact String?
+  admissionDate   DateTime? @map("admission_date")
+
   // Relations
-  organizationId      String          @map("organization_id")
-  classDivisionId     String          @map("class_division_id")
-  classDivision       ClassDivision   @relation(fields: [classDivisionId], references: [id], onDelete: Restrict)
-  attendances         Attendance[]
+  organizationId  String        @map("organization_id")
+  classDivisionId String        @map("class_division_id")
+  classDivision   ClassDivision @relation(fields: [classDivisionId], references: [id], onDelete: Restrict)
+  attendances     Attendance[]
 
   @@index([classDivisionId])
   @@map("students")
 }
 
 model Subject {
-  id               String          @id @default(uuid())
-  name             String          @db.VarChar(100)
-  code             String?         @db.VarChar(20)
-  
-  organizationId   String          @map("organization_id")
-  organization     Organization    @relation(fields: [organizationId], references: [id])
+  id   String  @id @default(uuid())
+  name String  @db.VarChar(100)
+  code String? @db.VarChar(20)
+
+  organizationId String       @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id])
 
   // Relations
-  timeTables       TimeTable[]
+  timeTables TimeTable[]
 
   @@unique([organizationId, name])
   @@map("subjects")
@@ -187,42 +186,42 @@ model Subject {
 // -------------------------------------------------------------------
 
 model TimeTable {
-  id               String          @id @default(uuid())
-  dayOfWeek        Int
-  periodNumber     Int             @map("period_number")
-  startTime        DateTime
-  endTime          DateTime
-  
-  // Relations
-  subjectId        String          @map("subject_id")
-  teacherId        String          @map("teacher_id")
-  classDivisionId  String          @map("class_division_id")
+  id           String   @id @default(uuid())
+  dayOfWeek    Int
+  periodNumber Int      @map("period_number")
+  startTime    DateTime
+  endTime      DateTime
 
-  subject          Subject         @relation(fields: [subjectId], references: [id])
-  teacher          User            @relation("TeacherTimeTable", fields: [teacherId], references: [id])
-  classDivision    ClassDivision   @relation(fields: [classDivisionId], references: [id])
-  attendances      Attendance[]
+  // Relations
+  subjectId       String @map("subject_id")
+  teacherId       String @map("teacher_id")
+  classDivisionId String @map("class_division_id")
+
+  subject       Subject       @relation(fields: [subjectId], references: [id])
+  teacher       User          @relation("TeacherTimeTable", fields: [teacherId], references: [id])
+  classDivision ClassDivision @relation(fields: [classDivisionId], references: [id])
+  attendances   Attendance[]
 
   @@unique([dayOfWeek, periodNumber, classDivisionId])
   @@map("timetables")
 }
 
 model Attendance {
-  id               String           @id @default(uuid())
-  date             DateTime         @db.Date
-  status           AttendanceStatus @default(ABSENT)
-  remarks          String?          @db.VarChar(255)
-  createdAt        DateTime         @default(now()) @map("created_at")
+  id        String           @id @default(uuid())
+  date      DateTime         @db.Date
+  status    AttendanceStatus @default(ABSENT)
+  remarks   String?          @db.VarChar(255)
+  createdAt DateTime         @default(now()) @map("created_at")
 
   // Relations
-  organizationId   String          @map("organization_id")
-  studentId        String           @map("student_id")
-  timetableId      String?          @map("timetable_id")
-  classDivisionId  String?          @map("class_division_id")
+  organizationId  String  @map("organization_id")
+  studentId       String  @map("student_id")
+  timetableId     String? @map("timetable_id")
+  classDivisionId String? @map("class_division_id")
 
-  student          Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  timeTable        TimeTable?       @relation(fields: [timetableId], references: [id], onDelete: Cascade)
-  classDivision    ClassDivision?   @relation(fields: [classDivisionId], references: [id], onDelete: Cascade)
+  student       Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  timeTable     TimeTable?     @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+  classDivision ClassDivision? @relation(fields: [classDivisionId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, date])
   @@index([classDivisionId, date])
@@ -234,21 +233,21 @@ model Attendance {
 // -------------------------------------------------------------------
 
 model Report {
-  id                 String         @id @default(uuid())
-  reportType         String         @map("report_type")
-  status             ReportStatus   @default(PENDING)
-  parameters         Json           
-  filePath           String?        @map("file_path")
-  
-  // Relations
-  organizationId     String         @map("organization_id")
-  organization       Organization   @relation(fields: [organizationId], references: [id])
-  requestedById      String         @map("requested_by_id")
-  requestedBy        User           @relation("ReportGenerator", fields: [requestedById], references: [id])
+  id         String       @id @default(uuid())
+  reportType String       @map("report_type")
+  status     ReportStatus @default(PENDING)
+  parameters Json
+  filePath   String?      @map("file_path")
 
-  createdAt          DateTime       @default(now()) @map("created_at")
-  completedAt        DateTime?      @map("completed_at")
-  
+  // Relations
+  organizationId String       @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  requestedById  String       @map("requested_by_id")
+  requestedBy    User         @relation("ReportGenerator", fields: [requestedById], references: [id])
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  completedAt DateTime? @map("completed_at")
+
   @@index([organizationId, status])
   @@map("reports")
 }
