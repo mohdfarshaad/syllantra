@@ -1,16 +1,26 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "@/styles/globals.css";
-import { APP_NAME } from "@/lib/constants";
+import { BRAND } from "@/config/brand";
 import { AuthProvider } from "./providers/AuthProvider";
+import { OrgDataProvider } from "./providers/OrgDataProvider";
+import { ThemeProvider } from "./providers/ThemeProvider";
 import { Toaster } from "sonner";
 
-const inter = Inter({ subsets: ["latin"] });
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("syllantra-theme");var d=t==="dark"||((!t||t==="system")&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
 
 export const metadata: Metadata = {
-  title: APP_NAME,
-  description: "Attendnace & Reports System for modern education.",
+  title: {
+    default: `${BRAND.name} — ${BRAND.tagline}`,
+    template: `%s | ${BRAND.name}`,
+  },
+  description: BRAND.description,
   icons: "/app_logo.png",
+  openGraph: {
+    title: `${BRAND.name} — ${BRAND.portalTitle}`,
+    description: BRAND.description,
+    siteName: BRAND.name,
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -19,9 +29,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-        <AuthProvider>{children}</AuthProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <ThemeProvider>
+          <AuthProvider>
+            <OrgDataProvider>{children}</OrgDataProvider>
+          </AuthProvider>
+        </ThemeProvider>
         <Toaster richColors position="top-right" />
       </body>
     </html>

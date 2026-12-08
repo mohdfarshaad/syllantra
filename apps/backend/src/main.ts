@@ -1,17 +1,19 @@
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import { BRAND } from './shared/config/brand';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   const config = new DocumentBuilder()
-    .setTitle('Cohort360 AMS Platform API')
-    .setDescription('Backend API for Cohort360 AMS Platform')
-    .setVersion('1.0')
-    .addTag('Academic Management System (AMS)')
+    .setTitle(`${BRAND.name} Platform API`)
+    .setDescription(BRAND.description)
+    .setVersion(BRAND.version)
+    .addTag('Education Management Operating System')
     .addBearerAuth(
       {
         type: 'http',
@@ -32,13 +34,33 @@ async function bootstrap(): Promise<void> {
     },
   });
 
-  app.enableCors({ origin: process.env.CORS_ORGIN, credentials: true });
+  const configuredOrigins = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
+
+  app.enableCors({
+    origin: configuredOrigins
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+    credentials: true,
+  });
+
   app.use(cookieParser());
 
-  const port = process.env.PORT ?? 5000;
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: false,
+      transformOptions: {
+        enableImplicitConversion: true,
+      },
+    }),
+  );
+
+  const port = process.env.PORT ?? 8000;
   await app.listen(port);
 
-  console.log(`🚀 Cohort360 Backend running on http://localhost:${port}`);
+  console.log(`🚀 ${BRAND.name} Backend running on http://localhost:${port}`);
   console.log(`📊 Api swagger docs running on http://localhost:${port}/api`);
 }
 

@@ -25,7 +25,6 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
   }
 
   handleRequest<IUser>(err: any, user: IUser | null): IUser {
-    console.log('JWT payload/user:', user);
     if (err || !user) {
       throw err || new UnauthorizedException('Invalid or expired token');
     }

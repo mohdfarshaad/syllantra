@@ -1,22 +1,28 @@
-import { User, UserRole } from "../types/user.types";
-import { http } from "./http";
+import type {
+  CreateUserInput,
+  UpdateUserInput,
+  User,
+  UserQuery,
+  UsersResponse,
+} from "../types/user.types";
+import { api, withQuery } from "./http";
 
 export const UsersAPI = {
-  create: (data: User) =>
-    http("/users", { method: "POST", body: JSON.stringify(data) }),
-  update: (id: string, data: User) =>
-    http(`/users/${id}`, { method: "PUT", body: JSON.stringify(data) }),
-  delete: (id: string) => http(`/users/${id}`, { method: "DELETE" }),
-  getById: (id: string) => http(`/users/${id}`, { method: "GET" }),
-  getAll: (params?: { page: number; limit: number; role: UserRole }) => {
-    const queryParams = new URLSearchParams();
-    if (params?.page) queryParams.append("page", params.page.toString());
-    if (params?.limit) queryParams.append("limit", params.limit.toString());
-    if (params?.role) queryParams.append("role", params.role);
+  getAll: (query: UserQuery = {}) =>
+    api.get<UsersResponse>(withQuery("/users", query)),
 
-    const queryString = queryParams.toString();
-    const url = queryString ? `/users?${queryString}` : "/users";
+  getById: (id: string) => api.get<User>(`/users/${id}`),
 
-    return http(url, { method: "GET" });
-  },
+  create: (input: CreateUserInput) => api.post<User>("/users", input),
+
+  update: (id: string, input: UpdateUserInput) =>
+    api.put<User>(`/users/${id}`, input),
+
+  disable: (id: string) =>
+    api.put<{ message: string }>(`/users/${id}/disable`),
+
+  activate: (id: string) =>
+    api.put<{ message: string }>(`/users/${id}/activate`),
+
+  delete: (id: string) => api.delete<{ message: string }>(`/users/${id}`),
 };

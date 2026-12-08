@@ -1,27 +1,55 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  IsEmail,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class UpdateUserDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'John Doe',
-    description: 'User first name',
+    description: 'User full name',
   })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  fullName: string;
+  @MinLength(1)
+  @MaxLength(120)
+  fullName?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'johndoe123',
-    description: 'unique username',
+    description: 'Unique username',
   })
-  @IsNotEmpty()
-  username: string;
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(60)
+  username?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'user@example.com',
     description: 'User email address',
   })
-  @IsNotEmpty()
+  @IsOptional()
   @IsEmail({}, { message: 'Please provide a valid email' })
-  email: string;
+  email?: string;
+
+  @ApiPropertyOptional({
+    example: 'https://cdn.example.com/avatar.png',
+    description: 'Profile avatar URL',
+  })
+  @IsOptional()
+  @IsString()
+  avatarUrl?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Whether the account can sign in',
+  })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 }

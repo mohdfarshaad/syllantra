@@ -1,16 +1,15 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { User } from '@prisma/client';
+import type { AuthenticatedUser } from '@/shared/interfaces/authenticated-user';
 
 export interface RequestWithUser extends Request {
   data?: string;
-  user?: User;
-  cookies?: [];
+  user?: AuthenticatedUser;
+  cookies?: Record<string, string | undefined>;
 }
 
 export const CurrentUser = createParamDecorator(
-  (data: string, ctx: ExecutionContext) => {
+  (data: string, ctx: ExecutionContext): AuthenticatedUser => {
     const request = ctx.switchToHttp().getRequest<RequestWithUser>();
-    const user = request.user;
-    return user;
+    return request.user as AuthenticatedUser;
   },
 );

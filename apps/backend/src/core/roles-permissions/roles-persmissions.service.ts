@@ -18,16 +18,29 @@ export class RolesPermissionsService {
       Permission.UpdateUser,
       Permission.DeleteUser,
       Permission.ViewUser,
+
+      // Platform-wide read access
+      Permission.ViewTeacher,
+      Permission.ViewStudent,
+      Permission.ViewClassDivision,
+      Permission.ViewSubject,
+      Permission.ViewTimetable,
+      Permission.ViewAttendance,
+      Permission.ViewReports,
     ],
 
     [AppRole.OrgAdmin]: [
+      // Organization (own tenant only; scoped by controller)
+      Permission.ViewOrganization,
+      Permission.UpdateOrganization,
+
       // Class Divisions
       Permission.CreateClassDivision,
       Permission.UpdateClassDivision,
       Permission.DeleteClassDivision,
       Permission.ViewClassDivision,
 
-      // Teachers
+      // Subjects
       Permission.CreateSubject,
       Permission.UpdateSubject,
       Permission.DeleteSubject,
@@ -44,6 +57,12 @@ export class RolesPermissionsService {
       Permission.UpdateTeacher,
       Permission.DeleteTeacher,
       Permission.ViewTeacher,
+
+      // Timetable
+      Permission.CreateTimetable,
+      Permission.UpdateTimetable,
+      Permission.DeleteTimetable,
+      Permission.ViewTimetable,
 
       // Attendance
       Permission.CreateAttendance,
@@ -62,21 +81,22 @@ export class RolesPermissionsService {
     ],
 
     [AppRole.Teacher]: [
+      Permission.ViewOrganization,
       Permission.CreateAttendance,
       Permission.UpdateAttendance,
       Permission.ViewAttendance,
-      Permission.ViewReports,
       Permission.ViewStudent,
       Permission.ViewClassDivision,
+      Permission.ViewSubject,
+      Permission.ViewTimetable,
     ],
 
-    [AppRole.Student]: [Permission.ViewAttendance, Permission.ViewReports],
-
+    [AppRole.Student]: [Permission.ViewAttendance, Permission.ViewTimetable],
     [AppRole.Parent]: [Permission.ViewAttendance, Permission.ViewReports],
   };
 
   getPermissionsForRole(role: AppRole): Permission[] {
-    return this.rolePermissions[role] || [];
+    return this.rolePermissions[role] ?? [];
   }
 
   hasPermission(role: AppRole, permission: Permission): boolean {
@@ -85,12 +105,14 @@ export class RolesPermissionsService {
 
   getPermissionsForPrismaRole(prismaRole: PrismaRole): Permission[] {
     switch (prismaRole) {
-      case 'SUPER_ADMIN':
+      case PrismaRole.SUPER_ADMIN:
         return this.getPermissionsForRole(AppRole.SuperAdmin);
-      case 'ORG_ADMIN':
+      case PrismaRole.ORG_ADMIN:
         return this.getPermissionsForRole(AppRole.OrgAdmin);
-      case 'TEACHER':
+      case PrismaRole.TEACHER:
         return this.getPermissionsForRole(AppRole.Teacher);
+      default:
+        return [];
     }
   }
 }

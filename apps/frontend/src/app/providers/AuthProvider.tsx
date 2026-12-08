@@ -1,110 +1,132 @@
 "use client";
 
-import { AuthAPI } from "@/lib/api/auth";
-import { User } from "@/lib/types/user.types";
+import {
+  changePasswordAction,
+  getSessionAction,
+  loginAction,
+  logoutAction,
+  onboardAction,
+} from "@/lib/actions/auth";
+import { unwrapResult } from "@/lib/actions/types";
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  OnboardResult,
+  OnboardTenantInput,
+} from "@/lib/types/auth.types";
+import type { User } from "@/lib/types/user.types";
 import {
   createContext,
-  useContext,
-  useState,
-  useEffect,
   useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
 } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
-type AuthContextType = {
+interface AuthContextValue {
   user: User | null;
   loading: boolean;
   error: string | null;
-  login: (data: { email: string; password: string }) => Promise<void>;
-  logout: () => void;
-};
+  isAuthenticated: boolean;
+  login: (input: LoginInput) => Promise<User>;
+  logout: () => Promise<void>;
+  onboard: (input: OnboardTenantInput) => Promise<OnboardResult>;
+  changePassword: (input: ChangePasswordInput) => Promise<void>;
+  refreshUser: () => Promise<User | null>;
+}
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
-  const pathname = usePathname();
 
-  const fetchUser = useCallback(async (skipLoading = false) => {
-    if (!skipLoading) setLoading(true);
+  const loadSession = useCallback(async (): Promise<User | null> => {
     try {
-      const res = await AuthAPI.me();
-
-      console.log("Auth Status:", res.status);
-
-      if (res.ok) {
-        const userData = await res.json();
-        console.log("User Data:", userData);
-        setUser(userData);
-      } else {
-        console.log("No user found, status", res.status);
-        setUser(null);
-      }
-    } catch (error) {
-      console.error("Auth error", error);
+      const currentUser = unwrapResult(await getSessionAction());
+      setUser(currentUser);
+      setError(null);
+      return currentUser;
+    } catch (sessionError) {
       setUser(null);
-    } finally {
-      if (!skipLoading) setLoading(false);
+      setError(
+        sessionError instanceof Error
+          ? sessionError.message
+          : "Unable to restore your session",
+      );
+      return null;
     }
   }, []);
 
   useEffect(() => {
-    fetchUser();
-  }, [fetchUser]);
+    let cancelled = false;
 
-  useEffect(() => {
-    if (pathname !== "/login") {
-      fetchUser(true);
-    }
-  }, [pathname, fetchUser]);
+    void (async () => {
+      await loadSession();
+      if (!cancelled) {
+        setLoading(false);
+      }
+    })();
 
-  const login = async (data: { email: string; password: string }) => {
+    return () => {
+      cancelled = true;
+    };
+  }, [loadSession]);
+
+  const login = useCallback(async (input: LoginInput) => {
+    const sessionUser = unwrapResult(await loginAction(input));
+    setUser(sessionUser);
     setError(null);
+    return sessionUser;
+  }, []);
 
-    const res = await AuthAPI.login(data);
-    if (!res.ok) {
-      setError("Login failed");
-      throw new Error("Login failed");
+  const logout = useCallback(async () => {
+    try {
+      await logoutAction();
+    } finally {
+      setUser(null);
     }
+  }, []);
 
-    const userRes = await AuthAPI.me();
-    if (!userRes.ok) {
-      throw new Error("Failed to fetch user");
-    }
+  const onboard = useCallback(async (input: OnboardTenantInput) => {
+    const result = unwrapResult(await onboardAction(input));
+    setError(null);
+    return result;
+  }, []);
 
-    const userData: User = await userRes.json();
-    setUser(userData);
+  const changePassword = useCallback(async (input: ChangePasswordInput) => {
+    unwrapResult(await changePasswordAction(input));
+  }, []);
 
-    if (userData.role == "SUPER_ADMIN") {
-      router.replace("/super-admin");
-    } else if (userData.role == "ORG_ADMIN") {
-      router.replace("/org-admin");
-    } else {
-      router.replace("/dashboard");
-    }
+  const refreshUser = useCallback(async () => loadSession(), [loadSession]);
 
-    router.refresh();
-  };
-
-  const logout = async () => {
-    await AuthAPI.logout();
-    setUser(null);
-    router.replace("/login");
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, loading, error, login, logout }}>
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      loading,
+      error,
+      isAuthenticated: Boolean(user),
+      login,
+      logout,
+      onboard,
+      changePassword,
+      refreshUser,
+    }),
+    [user, loading, error, login, logout, onboard, changePassword, refreshUser],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export const useAuth = () => {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
-  return ctx;
-};
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used inside an AuthProvider");
+  }
+
+  return context;
+}

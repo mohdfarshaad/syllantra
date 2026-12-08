@@ -4,17 +4,69 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Organization, OrgType } from "@/lib/types/organization.type";
+import type {
+  CreateOrganizationInput,
+  Organization,
+} from "@/lib/types/organization.type";
+import { OrgType } from "@/lib/types/organization.type";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "sonner";
 
+type OrganizationFormValues = {
+  title: string;
+  type: OrgType;
+  affiliation: string;
+  registrationCode: string;
+  bio: string;
+  email: string;
+  phone: string;
+  website: string;
+  address: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  principalName: string;
+  adminName: string;
+  adminEmail: string;
+  adminPhone: string;
+  academicYear: string;
+  timezone: string;
+  logoUrl: string;
+};
+
 interface OrganizationFormProps {
   organization?: Organization | null;
   mode: "create" | "edit";
-  onSubmit: (data: Record<string, unknown>) => Promise<void>;
+  onSubmit: (data: CreateOrganizationInput) => Promise<void>;
   isSubmitting: boolean;
   onCancel?: () => void;
+}
+
+function toFormValues(organization?: Organization | null): OrganizationFormValues {
+  return {
+    title: organization?.title ?? "",
+    type: organization?.type ?? OrgType.SCHOOL,
+    affiliation: organization?.affiliation ?? "",
+    registrationCode: organization?.registrationCode ?? "",
+    bio: organization?.bio ?? "",
+    email: organization?.email ?? "",
+    phone: organization?.phone ?? "",
+    website: organization?.website ?? "",
+    address: organization?.address ?? "",
+    city: organization?.city ?? "",
+    state: organization?.state ?? "",
+    postalCode: organization?.postalCode ?? "",
+    country: organization?.country ?? "",
+    principalName: organization?.principalName ?? "",
+    adminName: organization?.adminName ?? "",
+    adminEmail: organization?.adminEmail ?? "",
+    adminPhone: organization?.adminPhone ?? "",
+    academicYear: organization?.academicYear ?? "",
+    timezone: organization?.timezone ?? "Asia/Kolkata",
+    logoUrl: organization?.logoUrl ?? "",
+  };
 }
 
 export function OrganizationForm({
@@ -25,57 +77,52 @@ export function OrganizationForm({
   onCancel,
 }: OrganizationFormProps) {
   const router = useRouter();
-  const [formData, setFormData] = useState<Record<string, string>>({
-    title: organization?.title || "",
-    type: organization?.type || OrgType.SCHOOL,
-    affiliation: organization?.affiliation || "",
-    registrationCode: organization?.registrationCode || "",
-    bio: organization?.bio || "",
-    email: organization?.email || "",
-    phone: organization?.phone || "",
-    website: organization?.website || "",
-    address: organization?.address || "",
-    city: organization?.city || "",
-    state: organization?.state || "",
-    postalCode: organization?.postalCode || "",
-    country: organization?.country || "",
-    principalName: organization?.principalName || "",
-    adminName: organization?.adminName || "",
-    adminEmail: organization?.adminEmail || "",
-    adminPhone: organization?.adminPhone || "",
-    academicYear: organization?.academicYear || "",
-    timezone: organization?.timezone || "Asia/Kolkata",
-    logoUrl: organization?.logoUrl || "",
-  });
+  const [formData, setFormData] = useState<OrganizationFormValues>(() =>
+    toFormValues(organization),
+  );
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
+    const { name, value } = event.target;
+    setFormData((current) => ({
+      ...current,
       [name]: value,
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-    // Validate required fields
     if (!formData.title.trim()) {
-      toast.error("School name is required");
+      toast.error("Institution name is required");
       return;
     }
 
-    // Prepare data - remove empty strings
-    const submitData: Record<string, unknown> = {};
-    Object.entries(formData).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== "") {
-        submitData[key] = value;
-      }
-    });
+    const payload: CreateOrganizationInput = {
+      title: formData.title.trim(),
+      type: formData.type,
+      affiliation: formData.affiliation.trim() || undefined,
+      registrationCode: formData.registrationCode.trim() || undefined,
+      bio: formData.bio.trim() || undefined,
+      email: formData.email.trim() || undefined,
+      phone: formData.phone.trim() || undefined,
+      website: formData.website.trim() || undefined,
+      address: formData.address.trim() || undefined,
+      city: formData.city.trim() || undefined,
+      state: formData.state.trim() || undefined,
+      postalCode: formData.postalCode.trim() || undefined,
+      country: formData.country.trim() || undefined,
+      principalName: formData.principalName.trim() || undefined,
+      adminName: formData.adminName.trim() || undefined,
+      adminEmail: formData.adminEmail.trim() || undefined,
+      adminPhone: formData.adminPhone.trim() || undefined,
+      academicYear: formData.academicYear.trim() || undefined,
+      timezone: formData.timezone.trim() || undefined,
+      logoUrl: formData.logoUrl.trim() || undefined,
+    };
 
-    await onSubmit(submitData);
+    await onSubmit(payload);
   };
 
   const handleCancel = () => {
@@ -91,12 +138,12 @@ export function OrganizationForm({
       <div className="bg-card rounded-xl border shadow-sm p-4 md:p-6">
         <div className="mb-8">
           <h1 className="text-2xl font-bold">
-            {mode === "edit" ? "Edit School" : "Create New School"}
+            {mode === "edit" ? "Edit Institution" : "Create New Institution"}
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
             {mode === "edit"
-              ? "Update school information"
-              : "Fill in all school details"}
+              ? "Update institution information"
+              : "Register a school or college on the Syllantra platform"}
           </p>
         </div>
 
@@ -106,10 +153,10 @@ export function OrganizationForm({
             <h3 className="text-lg font-semibold mb-4">Basic Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field>
-                <FieldLabel>School Name *</FieldLabel>
+                <FieldLabel>Institution Name *</FieldLabel>
                 <Input
                   name="title"
-                  placeholder="Enter school name"
+                  placeholder="Enter institution name"
                   value={formData.title}
                   onChange={handleChange}
                   required
@@ -117,13 +164,21 @@ export function OrganizationForm({
               </Field>
 
               <Field>
-                <FieldLabel>School Type</FieldLabel>
-                <Input
+                <FieldLabel>Institution Type</FieldLabel>
+                <select
                   name="type"
-                  placeholder="SCHOOL"
                   value={formData.type}
-                  onChange={handleChange}
-                />
+                  onChange={(event) =>
+                    setFormData((current) => ({
+                      ...current,
+                      type: event.target.value as OrgType,
+                    }))
+                  }
+                  className="h-10 w-full px-2.5 text-sm rounded-lg border border-input bg-background font-medium"
+                >
+                  <option value={OrgType.SCHOOL}>School</option>
+                  <option value={OrgType.COLLEGE}>College / University</option>
+                </select>
               </Field>
 
               <Field>
@@ -140,7 +195,7 @@ export function OrganizationForm({
                 <FieldLabel>Registration Code</FieldLabel>
                 <Input
                   name="registrationCode"
-                  placeholder="School registration code"
+                  placeholder="Institution registration code"
                   value={formData.registrationCode}
                   onChange={handleChange}
                 />
@@ -152,7 +207,7 @@ export function OrganizationForm({
                 <FieldLabel>Bio / Description</FieldLabel>
                 <Textarea
                   name="bio"
-                  placeholder="Brief description of the school"
+                  placeholder="Brief description of the institution"
                   rows={3}
                   value={formData.bio}
                   onChange={handleChange}
@@ -170,7 +225,7 @@ export function OrganizationForm({
                 <Input
                   type="email"
                   name="email"
-                  placeholder="school@example.com"
+                  placeholder="institution@example.com"
                   value={formData.email}
                   onChange={handleChange}
                 />
@@ -217,20 +272,12 @@ export function OrganizationForm({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field>
                   <FieldLabel>City</FieldLabel>
-                  <Input
-                    name="city"
-                    value={formData.city}
-                    onChange={handleChange}
-                  />
+                  <Input name="city" value={formData.city} onChange={handleChange} />
                 </Field>
 
                 <Field>
                   <FieldLabel>State</FieldLabel>
-                  <Input
-                    name="state"
-                    value={formData.state}
-                    onChange={handleChange}
-                  />
+                  <Input name="state" value={formData.state} onChange={handleChange} />
                 </Field>
 
                 <Field>
@@ -256,9 +303,7 @@ export function OrganizationForm({
 
           {/* ========== ADMINISTRATIVE INFO ========== */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">
-              Administrative Information
-            </h3>
+            <h3 className="text-lg font-semibold mb-4">Administrative Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field>
                 <FieldLabel>Principal Name</FieldLabel>
@@ -353,16 +398,13 @@ export function OrganizationForm({
               Cancel
             </Button>
             <Button type="submit" disabled={isSubmitting} className="sm:flex-1">
-              {isSubmitting ? (
-                <>
-                  <span className="animate-spin mr-2">⏳</span>
-                  {mode === "edit" ? "Updating..." : "Creating..."}
-                </>
-              ) : mode === "edit" ? (
-                "Update School"
-              ) : (
-                "Create School"
-              )}
+              {isSubmitting
+                ? mode === "edit"
+                  ? "Updating..."
+                  : "Creating..."
+                : mode === "edit"
+                  ? "Update Institution"
+                  : "Create Institution"}
             </Button>
           </div>
         </form>

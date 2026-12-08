@@ -1,7 +1,5 @@
 import {
-  OrgAdminOnly,
   OrgUsersOnly,
-  SuperAdminOnly,
 } from '@/core/roles-permissions/role.decorator';
 import { JwtAuthGuard } from '@/core/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '@/core/roles-permissions/role.guard';
@@ -23,16 +21,15 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-
 import { AttendanceService } from './attendance.service';
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import { MarkBulkAttendanceDto } from './dto/bulk-mark-attendance.dto';
+import { UpdateAttendanceDto } from './dto/update-attendance.dto';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
-import type { User } from '@prisma/client';
-import { AttendanceStatus } from '@prisma/client';
 import { AttendanceResponseDto } from './dto/attendance-response.dto';
 import { RequirePermissions } from '@/core/roles-permissions/permissions.guard';
 import { Permission } from '@/core/roles-permissions/permissions.enum';
+import type { AuthenticatedUser } from '@/shared/interfaces/authenticated-user';
 
 @UseGuards(RolesGuard, JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
@@ -50,21 +47,74 @@ export class AttendanceController {
     name: 'date',
     required: true,
     type: String,
-    example: '2025-11-13',
+    example: '2026-02-18',
   })
   @ApiResponse({
     status: 200,
     description: 'Attendance session records',
     type: [AttendanceResponseDto],
   })
-  async getAttendanceSession(
+  getAttendanceSession(
+    @CurrentUser() user: AuthenticatedUser,
     @Query('timetableId') timetableId: string,
     @Query('date') date: string,
   ) {
-    const parsedDate = new Date(date);
-    return await this.attendanceService.getAttendanceSession(
+    return this.attendanceService.getAttendanceSession(
       timetableId,
-      parsedDate,
+      new Date(date),
+      user.organizationId,
+    );
+  }
+
+  @Get('class')
+  @RequirePermissions(Permission.ViewAttendance)
+  @OrgUsersOnly()
+  @ApiOperation({ summary: 'Get attendance records for a class on a date' })
+  @ApiQuery({ name: 'classDivisionId', required: true, type: String })
+  @ApiQuery({
+    name: 'date',
+    required: true,
+    type: String,
+    example: '2026-02-18',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Class attendance records',
+    type: [AttendanceResponseDto],
+  })
+  getClassAttendance(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('classDivisionId') classDivisionId: string,
+    @Query('date') date: string,
+  ) {
+    return this.attendanceService.getAttendanceByClassAndDate(
+      classDivisionId,
+      new Date(date),
+      user.organizationId,
+    );
+  }
+
+  @Get('summary')
+  @RequirePermissions(Permission.ViewAttendance)
+  @OrgUsersOnly()
+  @ApiOperation({ summary: 'Get attendance summary for a class on a date' })
+  @ApiQuery({ name: 'classDivisionId', required: true, type: String })
+  @ApiQuery({
+    name: 'date',
+    required: true,
+    type: String,
+    example: '2026-02-18',
+  })
+  @ApiResponse({ status: 200, description: 'Attendance summary' })
+  getAttendanceSummary(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('classDivisionId') classDivisionId: string,
+    @Query('date') date: string,
+  ) {
+    return this.attendanceService.getAttendanceSummary(
+      classDivisionId,
+      new Date(date),
+      user.organizationId,
     );
   }
 
@@ -77,75 +127,87 @@ export class AttendanceController {
     description: 'Attendance records retrieved successfully',
     type: [AttendanceResponseDto],
   })
-  async getAttendanceStatus(@Param('studentId') studentId: string) {
-    return await this.attendanceService.getAttendanceStatus(studentId);
+  getAttendanceStatus(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('studentId') studentId: string,
+  ) {
+    return this.attendanceService.getAttendanceStatus(
+      studentId,
+      user.organizationId,
+    );
   }
 
   @Post()
   @RequirePermissions(Permission.CreateAttendance)
-  @OrgAdminOnly()
-  @ApiOperation({ summary: 'Mark single attendance record' })
+  @OrgUsersOnly()
+  @ApiOperation({ summary: 'Mark a single attendance record' })
   @ApiResponse({
     status: 201,
-    description: 'Attendance record created successfully',
+    description: 'Attendance record saved successfully',
     type: AttendanceResponseDto,
   })
-  async markAttendance(
+  markAttendance(
     @Body() markAttendanceDto: MarkAttendanceDto,
-    @CurrentUser() user: User,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    const orgId = user.organizationId ?? '';
-    return await this.attendanceService.markAttendance(
+    return this.attendanceService.markAttendance(
       markAttendanceDto,
-      orgId,
+      user.organizationId,
     );
   }
 
   @Post('bulk')
   @RequirePermissions(Permission.CreateAttendance)
-  @OrgAdminOnly()
-  @ApiOperation({ summary: 'Mark attendance for multiple students' })
+  @OrgUsersOnly()
+  @ApiOperation({ summary: 'Mark attendance for multiple students (upsert)' })
   @ApiResponse({
     status: 201,
     description: 'Bulk attendance operation completed',
   })
-  async markBulkAttendance(
+  markBulkAttendance(
     @Body() markBulkAttendanceDto: MarkBulkAttendanceDto,
-    @CurrentUser() user: User,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    const orgId = user.organizationId ?? '';
-    return await this.attendanceService.markBulkAttendance(
+    return this.attendanceService.markBulkAttendanceUpsert(
       markBulkAttendanceDto,
-      orgId,
+      user.organizationId,
     );
   }
 
   @Put(':id')
-  @RequirePermissions(Permission.UpdateOrganization)
-  @OrgAdminOnly()
-  @ApiOperation({ summary: 'Update attendance record' })
+  @RequirePermissions(Permission.UpdateAttendance)
+  @OrgUsersOnly()
+  @ApiOperation({ summary: 'Update an attendance record' })
   @ApiResponse({
     status: 200,
     description: 'Attendance updated successfully',
     type: AttendanceResponseDto,
   })
-  async updateAttendance(
+  updateAttendance(
     @Param('id') id: string,
-    @Body() body: { status: AttendanceStatus; remarks?: string },
+    @Body() body: UpdateAttendanceDto,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    return await this.attendanceService.udpdateAttendance(
+    return this.attendanceService.updateAttendance(
       id,
       body.status,
       body.remarks,
+      user.organizationId,
     );
   }
 
   @Delete(':id')
   @RequirePermissions(Permission.DeleteAttendance)
-  @SuperAdminOnly()
+  @OrgUsersOnly()
   @ApiOperation({ summary: 'Delete an attendance record' })
   @ApiResponse({ status: 200, description: 'Attendance deleted successfully' })
-  async deleteAttendance(@Param('id') id: string) {
-    return await this.attendanceService.deleteAttendance(id);
+  deleteAttendance(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.attendanceService.deleteAttendance(
+      id,
+      user.organizationId,
+    );
   }
 }

@@ -1,37 +1,33 @@
 "use client";
 
 import { OrganizationForm } from "@/components/organization-form";
-import { useOrganization } from "@/hooks/use-organization";
+import { createOrganizationAction } from "@/lib/actions/organizations";
+import type { CreateOrganizationInput } from "@/lib/types/organization.type";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
 export default function CreateSchoolPage() {
   const router = useRouter();
-  const { createOrganization } = useOrganization();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (data: Record<string, unknown>) => {
+  const handleSubmit = async (data: CreateOrganizationInput) => {
     setIsSubmitting(true);
-    try {
-      const response = await createOrganization(data);
+    setError(null);
 
-      if (response) {
-        toast.success("School created successfully!");
-        setTimeout(() => {
-          router.push("/super-admin/schools");
-        }, 1500);
-      } else {
-        toast.error("Failed to create school. Please try again.");
-      }
-    } catch (err) {
-      console.error("Create error:", err);
-      toast.error(
-        err instanceof Error ? err.message : "Failed to create school"
-      );
-    } finally {
-      setIsSubmitting(false);
+    const result = await createOrganizationAction(data);
+
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setError(result.error.message);
+      toast.error(result.error.message);
+      return;
     }
+
+    toast.success(`${result.data.title} was created and approved`);
+    router.push(`/super-admin/schools/${result.data.id}`);
   };
 
   const handleCancel = () => {
@@ -39,11 +35,18 @@ export default function CreateSchoolPage() {
   };
 
   return (
-    <OrganizationForm
-      mode="create"
-      onSubmit={handleSubmit}
-      isSubmitting={isSubmitting}
-      onCancel={handleCancel}
-    />
+    <div className="space-y-4">
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+          {error}
+        </div>
+      )}
+      <OrganizationForm
+        mode="create"
+        onSubmit={handleSubmit}
+        isSubmitting={isSubmitting}
+        onCancel={handleCancel}
+      />
+    </div>
   );
 }

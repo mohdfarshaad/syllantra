@@ -1,147 +1,128 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { OrgType } from '@prisma/client';
 import {
   IsEmail,
-  IsNotEmpty,
+  IsEnum,
   IsOptional,
   IsString,
-  IsUrl,
+  MaxLength,
 } from 'class-validator';
 
 export class UpdateOrganizationDto {
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: 'Greenfield International School',
-    description: 'Official name of the school or institution',
-  })
-  title: string;
-
+  @ApiPropertyOptional({ example: 'Greenfield International School' })
   @IsString()
   @IsOptional()
-  @ApiProperty({
-    example: 'A premier CBSE-affiliated institution.',
-    description: 'Brief description or bio of the organization',
-  })
+  @MaxLength(200)
+  title?: string;
+
+  @ApiPropertyOptional({ example: 'A premier CBSE-affiliated institution.' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(300)
   bio?: string;
 
-  @IsString()
+  @ApiPropertyOptional({ example: OrgType.SCHOOL, enum: OrgType })
+  @IsEnum(OrgType)
   @IsOptional()
-  @ApiProperty({ example: 'School', description: 'Type of organization' })
   type?: OrgType;
 
+  @ApiPropertyOptional({ example: 'CBSE' })
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'CBSE', description: 'Affiliation or board name' })
+  @MaxLength(100)
   affiliation?: string;
 
+  @ApiPropertyOptional({ example: 'SCH12345' })
   @IsString()
   @IsOptional()
-  @ApiProperty({
-    example: 'SCH12345',
-    description: 'Official registration or institution code',
-  })
+  @MaxLength(100)
   registrationCode?: string;
 
+  @ApiPropertyOptional({ example: 'info@greenfield.edu' })
   @IsEmail()
   @IsOptional()
-  @ApiProperty({
-    example: 'info@greenfield.edu',
-    description: 'Official contact email',
-  })
   email?: string;
 
+  @ApiPropertyOptional({ example: '+91 9876543210' })
   @IsString()
   @IsOptional()
-  @ApiProperty({
-    example: '+91 9876543210',
-    description: 'Primary contact number',
-  })
+  @MaxLength(20)
   phone?: string;
 
-  @IsUrl()
+  @ApiPropertyOptional({ example: 'https://greenfield.edu' })
+  @IsString()
   @IsOptional()
-  @ApiProperty({
-    example: 'https://greenfield.edu',
-    description: 'Official website URL',
-  })
+  @MaxLength(150)
   website?: string;
 
+  @ApiPropertyOptional({ example: '123 Main Road, Malappuram' })
   @IsString()
   @IsOptional()
-  @ApiProperty({
-    example: '123 Main Road, Malappuram',
-    description: 'Full address of the institution',
-  })
+  @MaxLength(255)
   address?: string;
 
+  @ApiPropertyOptional({ example: 'Malappuram' })
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'Malappuram', description: 'City location' })
+  @MaxLength(100)
   city?: string;
 
+  @ApiPropertyOptional({ example: 'Kerala' })
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'Kerala', description: 'State or region' })
+  @MaxLength(100)
   state?: string;
 
+  @ApiPropertyOptional({ example: '676505' })
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: '676505', description: 'Postal or ZIP code' })
+  @MaxLength(20)
   postalCode?: string;
 
+  @ApiPropertyOptional({ example: 'India' })
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'India', description: 'Country name' })
+  @MaxLength(100)
   country?: string;
 
+  @ApiPropertyOptional({ example: 'Dr. Ramesh Nair' })
   @IsString()
   @IsOptional()
-  @ApiProperty({
-    example: 'Dr. Ramesh Nair',
-    description: 'Principal or head of the institution',
-  })
+  @MaxLength(100)
   principalName?: string;
 
+  @ApiPropertyOptional({ example: 'Farhan Ali' })
   @IsString()
   @IsOptional()
-  @ApiProperty({
-    example: 'Farhan Ali',
-    description: 'Admin or manager responsible for app access',
-  })
+  @MaxLength(100)
   adminName?: string;
 
+  @ApiPropertyOptional({ example: 'admin@greenfield.edu' })
   @IsEmail()
   @IsOptional()
-  @ApiProperty({
-    example: 'admin@greenfield.edu',
-    description: 'Admin contact email',
-  })
   adminEmail?: string;
 
+  @ApiPropertyOptional({ example: '+91 9998887776' })
   @IsString()
   @IsOptional()
-  @ApiProperty({
-    example: '+91 9998887776',
-    description: 'Admin phone number',
-  })
+  @MaxLength(20)
   adminPhone?: string;
 
+  @ApiPropertyOptional({ example: '2025-2026' })
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: '2025-2026', description: 'Academic year' })
+  @MaxLength(20)
   academicYear?: string;
 
+  @ApiPropertyOptional({ example: 'Asia/Kolkata' })
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'Asia/Kolkata', description: 'Timezone' })
+  @MaxLength(50)
   timezone?: string;
 
-  @IsUrl()
+  @ApiPropertyOptional({ example: 'https://cdn.syllantra.app/logos/greenfield.png' })
+  @IsString()
   @IsOptional()
-  @ApiProperty({
-    example: 'https://cdn.cohort360.app/logos/greenfield.png',
-    description: 'Logo image URL',
-  })
+  @MaxLength(255)
   logoUrl?: string;
 }

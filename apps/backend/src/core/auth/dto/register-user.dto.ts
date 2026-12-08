@@ -4,6 +4,7 @@ import {
   IsEmail,
   IsEnum,
   IsNotEmpty,
+  IsOptional,
   IsString,
   MinLength,
 } from 'class-validator';
@@ -48,6 +49,7 @@ export class RegisterUserDto {
     description: 'User role',
     default: Role.TEACHER,
   })
+  @IsOptional()
   @IsEnum(Role)
-  role: Role;
+  role?: Role;
 }

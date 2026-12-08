@@ -1,24 +1,19 @@
 import { AttendanceStatus } from '@prisma/client';
-import {
-  IsEnum,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsUUID,
-  MaxLength,
-} from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class AttendanceRecordDto {
+  @ApiProperty({ description: 'Student ID' })
   @IsUUID()
   @IsNotEmpty()
   studentId: string;
 
+  @ApiProperty({ enum: AttendanceStatus, description: 'Attendance status' })
   @IsEnum(AttendanceStatus)
-  @IsNotEmpty()
   status: AttendanceStatus;
 
+  @ApiPropertyOptional({ description: 'Optional remarks' })
   @IsString()
   @IsOptional()
-  @MaxLength(255)
   remarks?: string;
 }

@@ -1,10 +1,16 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UpdateSubjectDto {
-  @IsNotEmpty()
+  @ApiPropertyOptional({ example: 'Mathematics' })
+  @IsOptional()
   @IsString()
-  name: string;
+  @MaxLength(100)
+  name?: string;
 
+  @ApiPropertyOptional({ example: 'MATH' })
+  @IsOptional()
   @IsString()
+  @MaxLength(20)
   code?: string;
 }

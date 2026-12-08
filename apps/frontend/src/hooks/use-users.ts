@@ -1,33 +1,35 @@
+import { getErrorMessage } from "@/lib/api/http";
 import { UsersAPI } from "@/lib/api/users";
-import { User } from "@/lib/types/user.types";
+import type {
+  CreateUserInput,
+  UpdateUserInput,
+  User,
+  UserQuery,
+  UsersResponse,
+} from "@/lib/types/user.types";
 import { useCallback, useState } from "react";
 
 interface UseUsersReturn {
   user: User | null;
-  users: UsersResponse | null;
+  users: User[];
+  pagination: UsersResponse["pagination"] | null;
   loading: boolean;
   error: string | null;
-  fetchUserById: (id: string) => Promise<void>;
-  fetchAllUsers: () => Promise<void>;
-  createUser: (data: User) => Promise<void>;
-  updateUser: (id: string, data: User) => Promise<boolean>;
+  fetchUserById: (id: string) => Promise<User | null>;
+  fetchAllUsers: (query?: UserQuery) => Promise<void>;
+  createUser: (input: CreateUserInput) => Promise<User | null>;
+  updateUser: (id: string, input: UpdateUserInput) => Promise<User | null>;
+  toggleUserActive: (user: User) => Promise<User | null>;
   deleteUser: (id: string) => Promise<boolean>;
   clearError: () => void;
 }
 
-interface UsersResponse {
-  users: User[];
-  pagination: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-}
-
 export function useUsers(): UseUsersReturn {
   const [user, setUser] = useState<User | null>(null);
-  const [users, setUsers] = useState<UsersResponse | null>(null);
+  const [users, setUsers] = useState<User[]>([]);
+  const [pagination, setPagination] = useState<UsersResponse["pagination"] | null>(
+    null,
+  );
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,98 +38,96 @@ export function useUsers(): UseUsersReturn {
     setError(null);
 
     try {
-      const response = await UsersAPI.getById(id);
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || `HTTP ${response.status}`);
-      }
-
-      const userData = await response.json();
-      setUser(userData);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch user");
-      throw err;
+      const data = await UsersAPI.getById(id);
+      setUser(data);
+      return data;
+    } catch (loadError) {
+      setError(getErrorMessage(loadError, "Unable to load this account"));
+      return null;
     } finally {
       setLoading(false);
     }
   }, []);
 
-  const fetchAllUsers = useCallback(async () => {
+  const fetchAllUsers = useCallback(async (query: UserQuery = {}) => {
     setLoading(true);
     setError(null);
 
     try {
-      const response = await UsersAPI.getAll();
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || `HTTP ${response.status}`);
-      }
-
-      const usersData = await response.json();
-      setUsers(usersData);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch users");
-      throw err;
+      const response = await UsersAPI.getAll(query);
+      setUsers(response.users);
+      setPagination(response.pagination);
+    } catch (loadError) {
+      setError(getErrorMessage(loadError, "Unable to load accounts"));
     } finally {
       setLoading(false);
     }
   }, []);
 
-  const createUser = useCallback(async (data: User) => {
+  const createUser = useCallback(async (input: CreateUserInput) => {
     setLoading(true);
     setError(null);
 
     try {
-      const response = await UsersAPI.create(data);
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || `HTTP ${response.status}`);
-      }
-
-      const newUser = await response.json();
-
-      setUsers((prev) =>
-        prev ? { ...prev, users: [...prev.users, newUser] } : null
+      const created = await UsersAPI.create(input);
+      setUsers((current) => [created, ...current]);
+      setPagination((current) =>
+        current
+          ? { ...current, total: current.total + 1 }
+          : { total: 1, page: 1, limit: 10, totalPages: 1 },
       );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create user");
-      throw err;
+      return created;
+    } catch (createError) {
+      setError(getErrorMessage(createError, "Unable to create this account"));
+      return null;
     } finally {
       setLoading(false);
     }
   }, []);
 
-  const updateUser = useCallback(async (id: string, data: User) => {
+  const updateUser = useCallback(async (id: string, input: UpdateUserInput) => {
     setLoading(true);
     setError(null);
 
     try {
-      const response = await UsersAPI.update(id, data);
+      const updated = await UsersAPI.update(id, input);
+      setUsers((current) =>
+        current.map((item) => (item.id === id ? updated : item)),
+      );
+      setUser((current) => (current?.id === id ? updated : current));
+      return updated;
+    } catch (updateError) {
+      setError(getErrorMessage(updateError, "Unable to update this account"));
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || `HTTP ${response.status}`);
+  const toggleUserActive = useCallback(async (target: User) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      if (target.isActive) {
+        await UsersAPI.disable(target.id);
+      } else {
+        await UsersAPI.activate(target.id);
       }
 
-      const updatedUser = await response.json();
-
-      // Update users list using functional update
-      setUsers((prev) =>
-        prev
-          ? {
-              ...prev,
-              users: prev.users?.map((u) => (u.id == id ? updatedUser : u)),
-            }
-          : null
+      const nextIsActive = !target.isActive;
+      setUsers((current) =>
+        current.map((item) =>
+          item.id === target.id ? { ...item, isActive: nextIsActive } : item,
+        ),
       );
 
-      return true;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update user");
-      return false;
+      return { ...target, isActive: nextIsActive };
+    } catch (toggleError) {
+      setError(
+        getErrorMessage(toggleError, "Unable to change this account's status"),
+      );
+      return null;
     } finally {
       setLoading(false);
     }
@@ -138,43 +138,36 @@ export function useUsers(): UseUsersReturn {
     setError(null);
 
     try {
-      const response = await UsersAPI.delete(id);
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || `HTTP ${response.status}`);
-      }
-
-      // Update users list using functional update
-      setUsers((prev) =>
-        prev
-          ? {
-              ...prev,
-              users: prev.users?.filter((u) => u.id !== id),
-            }
-          : null
+      await UsersAPI.delete(id);
+      setUsers((current) => current.filter((item) => item.id !== id));
+      setUser((current) => (current?.id === id ? null : current));
+      setPagination((current) =>
+        current
+          ? { ...current, total: Math.max(0, current.total - 1) }
+          : current,
       );
-
       return true;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete user");
+    } catch (deleteError) {
+      setError(getErrorMessage(deleteError, "Unable to delete this account"));
       return false;
     } finally {
       setLoading(false);
     }
   }, []);
 
-  const clearError = () => setError(null);
+  const clearError = useCallback(() => setError(null), []);
 
   return {
     user,
     users,
+    pagination,
     loading,
     error,
     fetchUserById,
     fetchAllUsers,
     createUser,
     updateUser,
+    toggleUserActive,
     deleteUser,
     clearError,
   };

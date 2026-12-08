@@ -1,7 +1,7 @@
 "use client";
 
 import { User } from "@/lib/types/user.types";
-import { ChevronDown, School, Bell, HelpCircle } from "lucide-react";
+import { ChevronDown, ClipboardCheck, GraduationCap, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -22,8 +22,10 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "./ui/collapsible";
-import { NAVIGATION_CONFIG, NavItem } from "@/constants/navigation";
+import { getNavigationForRole, NavItem, Role } from "@/constants/navigation";
 import UserProfileHeader from "./user-profile-header";
+import { BrandLogo } from "./brand-logo";
+import { useOrgData } from "@/app/providers/OrgDataProvider";
 
 interface AppSidebarProps {
   user: User;
@@ -32,13 +34,10 @@ interface AppSidebarProps {
 export function AppSidebar({ user }: AppSidebarProps) {
   const pathname = usePathname();
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
+  const { organization } = useOrgData();
 
-  const navItems =
-    user?.role === "SUPER_ADMIN"
-      ? NAVIGATION_CONFIG.SUPER_ADMIN
-      : user?.role === "ORG_ADMIN"
-      ? NAVIGATION_CONFIG.ORG_ADMIN
-      : [];
+  const role = (user?.role as Role) || "ORG_ADMIN";
+  const navItems = getNavigationForRole(role);
 
   const toggleItem = (href: string) => {
     setExpandedItems((prev) =>
@@ -49,37 +48,45 @@ export function AppSidebar({ user }: AppSidebarProps) {
   };
 
   const isItemActive = (item: NavItem) => {
-    return (
-      pathname === item.href ||
-      (item.href !== "/" && pathname.startsWith(item.href))
-    );
+    if (item.href === "/org-admin" || item.href === "/super-admin") {
+      return pathname === item.href;
+    }
+    return pathname === item.href || pathname.startsWith(item.href + "/");
   };
 
   return (
-    <Sidebar className="border-r border-border bg-background flex flex-col h-full">
-      <SidebarHeader className="px-4 py-5 border-b">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <div className="h-10 w-10 rounded-xl bg-linear-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20">
-              <School className="h-5 w-5 text-primary-foreground" />
+    <Sidebar className="border-r border-border/80 bg-card/60 backdrop-blur-sm flex flex-col h-full select-none">
+      <SidebarHeader className="px-4 py-4 border-b border-border/60">
+        <div className="flex flex-col gap-2">
+          <BrandLogo size="md" href={role === "SUPER_ADMIN" ? "/super-admin" : "/org-admin"} />
+          {role !== "SUPER_ADMIN" && organization && (
+            <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded-md bg-muted/60 text-muted-foreground border border-border/40">
+              <span
+                className="font-medium truncate max-w-[170px]"
+                title={organization.title}
+              >
+                {organization.title}
+              </span>
+              {organization.academicYear && (
+                <span className="text-[10px] uppercase font-bold tracking-wider px-1 rounded bg-primary/10 text-primary">
+                  {organization.academicYear}
+                </span>
+              )}
             </div>
-            <div className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-background bg-emerald-500" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold tracking-tight">Cohort360</h1>
-            <p className="text-xs text-muted-foreground">Education Platform</p>
-          </div>
+          )}
         </div>
       </SidebarHeader>
 
       <div className="flex-1 overflow-hidden">
         <ScrollArea className="h-full">
           <SidebarContent className="p-3">
+            <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-2.5 mb-2">
+              Main Menu
+            </div>
             <SidebarMenu>
               {navItems.map((item) => {
                 const isActive = isItemActive(item);
-                const hasSubRoutes =
-                  item.subRoutes && item.subRoutes.length > 0;
+                const hasSubRoutes = item.subRoutes && item.subRoutes.length > 0;
                 const isExpanded = expandedItems.includes(item.href);
 
                 if (hasSubRoutes) {
@@ -91,70 +98,56 @@ export function AppSidebar({ user }: AppSidebarProps) {
                       className="mb-1"
                     >
                       <CollapsibleTrigger asChild>
-                        <SidebarMenuItem className="relative">
+                        <SidebarMenuItem className="relative cursor-pointer">
                           <div
-                            className={`flex items-center justify-between w-full p-2.5 rounded-lg transition-all duration-200 hover:bg-accent/50 ${
+                            className={`flex items-center justify-between w-full p-2 rounded-lg transition-all duration-150 hover:bg-accent/60 ${
                               isActive
-                                ? "bg-accent text-accent-foreground font-medium"
+                                ? "bg-accent/80 text-accent-foreground font-semibold"
                                 : "text-muted-foreground"
                             }`}
                           >
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2.5">
                               <div
                                 className={`p-1.5 rounded-md ${
                                   isActive
-                                    ? "bg-primary/10 text-primary"
-                                    : "bg-muted/50 text-muted-foreground"
+                                    ? "bg-primary text-primary-foreground shadow-xs"
+                                    : "bg-muted/70 text-muted-foreground"
                                 }`}
                               >
                                 <item.icon className="h-4 w-4" />
                               </div>
-                              <span className="font-medium text-sm">
-                                {item.name}
-                              </span>
+                              <span className="text-sm">{item.name}</span>
                             </div>
                             <ChevronDown
-                              className={`h-4 w-4 transition-transform duration-200 ${
+                              className={`h-3.5 w-3.5 transition-transform duration-200 ${
                                 isExpanded ? "rotate-180" : ""
                               }`}
                             />
                           </div>
-
                           {isActive && (
-                            <div className="absolute left-0 top-1/2 h-6 w-1 bg-primary rounded-r-full -translate-y-1/2" />
+                            <div className="absolute left-0 top-1/2 h-5 w-1 bg-primary rounded-r-full -translate-y-1/2" />
                           )}
                         </SidebarMenuItem>
                       </CollapsibleTrigger>
 
-                      <CollapsibleContent className="mt-1 ml-3 pl-6 border-l border-border/30">
+                      <CollapsibleContent className="mt-1 ml-3 pl-4 border-l border-border/60 space-y-0.5">
                         {item.subRoutes!.map((subItem) => {
                           const isSubActive = pathname === subItem.href;
 
                           return (
-                            <SidebarMenuItem
-                              key={subItem.href}
-                              className="mb-0.5"
-                            >
+                            <SidebarMenuItem key={subItem.href}>
                               <Link
                                 href={subItem.href}
-                                className={`flex items-center gap-3 p-2 rounded-lg text-sm transition-all hover:bg-accent/50 ${
+                                className={`flex items-center gap-2.5 p-2 rounded-md text-xs transition-all hover:bg-accent/60 ${
                                   isSubActive
-                                    ? "bg-accent text-accent-foreground font-medium"
+                                    ? "bg-accent text-accent-foreground font-semibold"
                                     : "text-muted-foreground"
                                 }`}
                               >
-                                <div
-                                  className={`p-1 rounded ${
-                                    isSubActive
-                                      ? "bg-primary/10 text-primary"
-                                      : "bg-transparent text-muted-foreground"
-                                  }`}
-                                >
-                                  <subItem.icon className="h-3.5 w-3.5" />
-                                </div>
-                                <span className="text-sm">{subItem.name}</span>
+                                <subItem.icon className="h-3.5 w-3.5 shrink-0" />
+                                <span className="truncate">{subItem.name}</span>
                                 {subItem.badge && (
-                                  <Badge className="ml-auto text-xs px-1.5 py-0 min-w-5">
+                                  <Badge variant="outline" className="ml-auto text-[10px] px-1.5 py-0 h-4">
                                     {subItem.badge}
                                   </Badge>
                                 )}
@@ -168,69 +161,84 @@ export function AppSidebar({ user }: AppSidebarProps) {
                 }
 
                 return (
-                  <SidebarMenuItem key={item.href} className="relative mb-1">
+                  <SidebarMenuItem key={item.href} className="relative mb-0.5">
                     <Link
                       href={item.href}
-                      className={`flex items-center gap-3 p-2.5 rounded-lg transition-all duration-200 hover:bg-accent/50 ${
+                      className={`flex items-center gap-2.5 p-2 rounded-lg transition-all duration-150 hover:bg-accent/60 ${
                         isActive
-                          ? "bg-accent text-accent-foreground font-medium"
-                          : "text-muted-foreground"
+                          ? "bg-primary/10 text-primary font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       <div
-                        className={`p-1.5 rounded-md ${
+                        className={`p-1.5 rounded-md transition-colors ${
                           isActive
-                            ? "bg-primary/10 text-primary"
-                            : "bg-muted/50 text-muted-foreground"
+                            ? "bg-primary text-primary-foreground shadow-xs"
+                            : "bg-muted/70 text-muted-foreground"
                         }`}
                       >
                         <item.icon className="h-4 w-4" />
                       </div>
-                      <span className="font-medium text-sm">{item.name}</span>
+                      <span className="text-sm font-medium">{item.name}</span>
                       {item.badge && (
-                        <Badge className="ml-auto text-xs px-2 py-0 min-w-5">
+                        <Badge
+                          variant="secondary"
+                          className="ml-auto text-[10px] font-semibold px-1.5 py-0 h-4 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-none"
+                        >
                           {item.badge}
                         </Badge>
                       )}
                     </Link>
 
                     {isActive && (
-                      <div className="absolute left-0 top-1/2 h-6 w-1 bg-primary rounded-r-full -translate-y-1/2" />
+                      <div className="absolute left-0 top-1/2 h-5 w-1 bg-primary rounded-r-full -translate-y-1/2" />
                     )}
                   </SidebarMenuItem>
                 );
               })}
             </SidebarMenu>
 
-            <div className="mt-8">
-              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
-                Quick Actions
-              </h3>
-              <div className="space-y-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground h-9"
-                >
-                  <Bell className="h-4 w-4" />
-                  Notifications
-                  <Badge className="ml-auto text-xs">3</Badge>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground h-9"
-                >
-                  <HelpCircle className="h-4 w-4" />
-                  Help & Support
-                </Button>
+            {role !== "SUPER_ADMIN" && (
+              <div className="mt-6 pt-4 border-t border-border/50">
+                <div className="flex items-center justify-between px-2 mb-2">
+                  <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    Quick Actions
+                  </h3>
+                  <Sparkles className="h-3 w-3 text-amber-500" />
+                </div>
+                <div className="space-y-1">
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start gap-2.5 text-xs h-8 text-muted-foreground hover:text-foreground"
+                  >
+                    <Link href="/org-admin/attendance">
+                      <ClipboardCheck className="h-3.5 w-3.5 text-indigo-500" />
+                      Mark Attendance
+                    </Link>
+                  </Button>
+                  {role === "ORG_ADMIN" && (
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="sm"
+                      className="w-full justify-start gap-2.5 text-xs h-8 text-muted-foreground hover:text-foreground"
+                    >
+                      <Link href="/org-admin/students">
+                        <GraduationCap className="h-3.5 w-3.5 text-emerald-500" />
+                        Enroll Student
+                      </Link>
+                    </Button>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </SidebarContent>
         </ScrollArea>
       </div>
 
-      <SidebarFooter className="p-3 border-t border-border/50">
+      <SidebarFooter className="p-3 border-t border-border/60">
         <UserProfileHeader user={user} />
       </SidebarFooter>
 

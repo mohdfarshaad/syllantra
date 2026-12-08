@@ -25,6 +25,12 @@ enum OrgType{
   COLLEGE
 }
 
+enum OrganizationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum AttendanceStatus {
   PRESENT
   ABSENT
@@ -71,6 +77,11 @@ model Organization {
   academicYear     String?         @db.VarChar(20)         
   timezone         String?         @db.VarChar(50)         
   logoUrl          String?         @db.VarChar(255)      
+
+  // Onboarding review
+  status           OrganizationStatus @default(APPROVED)
+  reviewNote       String?         @db.VarChar(300)
+  approvedAt       DateTime?       @map("approved_at")
 
   // Metadata
   createdAt        DateTime        @default(now()) @map("created_at")
@@ -128,6 +139,7 @@ model ClassDivision {
   // Relations
   students         Student[]
   timeTables       TimeTable[]
+  attendances      Attendance[]
 
   @@unique([organizationId, gradeLevel, divisionName]) 
   @@index([organizationId])
@@ -205,12 +217,15 @@ model Attendance {
   // Relations
   organizationId   String          @map("organization_id")
   studentId        String           @map("student_id")
-  timetableId      String           @map("timetable_id")
+  timetableId      String?          @map("timetable_id")
+  classDivisionId  String?          @map("class_division_id")
 
   student          Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  timeTable        TimeTable        @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+  timeTable        TimeTable?       @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+  classDivision    ClassDivision?   @relation(fields: [classDivisionId], references: [id], onDelete: Cascade)
 
-  @@unique([studentId, timetableId, date])
+  @@index([organizationId, date])
+  @@index([classDivisionId, date])
   @@map("attendance")
 }
 

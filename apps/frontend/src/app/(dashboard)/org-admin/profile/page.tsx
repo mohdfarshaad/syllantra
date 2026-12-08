@@ -1,9 +1,14 @@
-import React from 'react'
+"use client";
 
-function ProfilePage() {
+import { useOrgData } from "@/app/providers/OrgDataProvider";
+import { AccountProfile } from "@/components/account-profile";
+
+export default function ProfilePage() {
+  const { organization } = useOrgData();
+
   return (
-    <div>ProfilePage</div>
-  )
+    <AccountProfile
+      organizationLabel={organization?.title ?? "Your institution"}
+    />
+  );
 }
-
-export default ProfilePage

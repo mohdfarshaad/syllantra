@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class OrganizationResponseDto {
   @ApiProperty({ example: 'd1b65c4b-8c32-4b94-9345-9b7a6efc3f3e' })
@@ -10,7 +10,7 @@ export class OrganizationResponseDto {
   @ApiProperty({ example: 'A premier CBSE-affiliated institution.' })
   bio?: string;
 
-  @ApiProperty({ example: 'School' })
+  @ApiPropertyOptional({ example: 'SCHOOL', enum: ['SCHOOL', 'COLLEGE'] })
   type?: string;
 
   @ApiProperty({ example: 'CBSE' })
@@ -61,16 +61,8 @@ export class OrganizationResponseDto {
   @ApiProperty({ example: 'Asia/Kolkata' })
   timezone?: string;
 
-  @ApiProperty({ example: 'en' })
-  preferredLang?: string;
-
-  @ApiProperty({ example: 'https://cdn.cohort360.app/logos/greenfield.png' })
+  @ApiProperty({ example: 'https://cdn.syllantra.app/logos/greenfield.png' })
   logoUrl?: string;
-
-  @ApiProperty({
-    example: 'https://cdn.cohort360.app/docs/greenfield_cert.pdf',
-  })
-  verificationDoc?: string;
 
   @ApiProperty({ example: '2025-11-10T10:15:00Z' })
   createdAt: Date;

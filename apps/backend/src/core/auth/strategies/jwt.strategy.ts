@@ -24,46 +24,51 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
         (request: jwtValidateRequest) => {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-          return request?.cookies?.['cohort_access_token'];
+          // New cookie name first, legacy name kept for backwards compatibility.
+          return (
+            request?.cookies?.['syllantra_access_token'] ??
+            request?.cookies?.['eduos_access_token'] ??
+            request?.cookies?.['cohort_access_token'] ??
+            null
+          );
         },
         ExtractJwt.fromAuthHeaderAsBearerToken(),
       ]),
       ignoreExpiration: false,
       secretOrKey:
-        configService.get<string>('JWT_SECRET') || 'defaultsecretkey',
+        configService.get<string>('JWT_ACCESS_SECRET') ??
+        configService.get<string>('JWT_SECRET') ??
+        'defaultsecretkey',
     });
   }
 
   async validate(payload: TokenPayload) {
-    try {
-      if (!payload.sub) {
-        throw new UnauthorizedException('Inavlid Token');
-      }
-      const user = await this.usersService.findById(payload.sub);
-
-      if (!user) {
-        throw new UnauthorizedException('User not found');
-      }
-
-      if (!user.isActive) {
-        throw new UnauthorizedException('User inactive');
-      }
-
-      return {
-        id: user.id,
-        fullName: user.fullName,
-        username: user.username,
-        email: payload.email,
-        avatarUrl: user.avatarUrl,
-        orgId: user.organizationId,
-        role: payload.role,
-      };
-    } catch (error) {
-      if (error instanceof Error) {
-        console.error('Error Occurred:', error);
-      }
+    if (!payload?.sub) {
       throw new UnauthorizedException('Invalid token');
     }
+
+    const user = await this.usersService.findById(payload.sub);
+
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    if (!user.isActive) {
+      throw new UnauthorizedException('User inactive');
+    }
+
+    // Role is always resolved from the database so a stale token cannot
+    // retain elevated privileges after a role change.
+    return {
+      id: user.id,
+      fullName: user.fullName,
+      username: user.username,
+      email: user.email,
+      avatarUrl: user.avatarUrl,
+      organizationId: user.organizationId,
+      orgId: user.organizationId,
+      role: user.role,
+      isActive: user.isActive,
+    };
   }
 }

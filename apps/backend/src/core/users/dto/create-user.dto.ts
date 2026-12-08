@@ -4,7 +4,9 @@ import {
   IsEmail,
   IsEnum,
   IsNotEmpty,
+  IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -12,15 +14,17 @@ import {
 export class CreateUserDto {
   @ApiProperty({
     example: 'John Doe',
-    description: 'User Full name',
+    description: 'User full name',
   })
+  @IsString()
   @IsNotEmpty()
   fullName: string;
 
   @ApiProperty({
     example: 'johndoe123',
-    description: 'unique username',
+    description: 'Unique username',
   })
+  @IsString()
   @IsNotEmpty()
   username: string;
 
@@ -28,35 +32,44 @@ export class CreateUserDto {
     example: 'user@example.com',
     description: 'User email address',
   })
+  @IsString()
   @IsNotEmpty()
   @IsEmail({}, { message: 'Please provide a valid email' })
   email: string;
 
   @ApiProperty({
     example: 'strongPassword123',
-    description: 'User password (minimum 6 characters)',
+    description: 'User password (8 to 72 characters)',
   })
   @IsString()
   @IsNotEmpty()
-  @MinLength(8, { message: 'Password must be atleast 6 characters long' })
-  @MaxLength(16, { message: 'Password must be atleast 16 characters short' })
+  @MinLength(8, { message: 'Password must be at least 8 characters long' })
+  @MaxLength(72, { message: 'Password must be at most 72 characters long' })
   password: string;
 
-  @ApiProperty({
-    example: 'TEACHER',
+  @ApiPropertyOptional({
+    example: Role.TEACHER,
     enum: Role,
     description: 'User role',
     default: Role.TEACHER,
   })
+  @IsOptional()
   @IsEnum(Role)
-  role: Role;
+  role?: Role;
 
   @ApiPropertyOptional({
-    example: 'abc-123',
-    description: 'Organization ID',
+    example: '3c92e0c1-12ab-4e5f-b9d0-1a2b3c4d5e6f',
+    description: 'Organization the user belongs to',
   })
-  orgId?: string;
+  @IsOptional()
+  @IsUUID()
+  organizationId?: string;
 
-  @ApiProperty({ type: 'string', format: 'binary', required: false })
-  avatar?: any;
+  @ApiPropertyOptional({
+    example: '3c92e0c1-12ab-4e5f-b9d0-1a2b3c4d5e6f',
+    description: 'Alias of organizationId',
+  })
+  @IsOptional()
+  @IsUUID()
+  orgId?: string;
 }

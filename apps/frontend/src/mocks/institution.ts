@@ -1,0 +1,25 @@
+import { InstitutionProfile } from "./types";
+
+export const initialInstitution: InstitutionProfile = {
+  id: "org-springfield-01",
+  title: "Springfield International Academy",
+  type: "SCHOOL",
+  affiliation: "Central Board of Education (CBSE) #98214",
+  registrationCode: "SIA-2024-REG-0089",
+  bio: "Excellence in holistic K-12 education, fostering academic distinction, sportsmanship, and technological literacy.",
+  email: "contact@springfieldacademy.edu",
+  phone: "+1 (555) 234-5678",
+  website: "https://springfieldacademy.edu",
+  address: "742 Evergreen Terrace, West End",
+  city: "Springfield",
+  state: "Oregon",
+  postalCode: "97477",
+  country: "United States",
+  principalName: "Dr. Arthur Vance, Ph.D.",
+  adminName: "Elena Rostova",
+  adminEmail: "admin@springfieldacademy.edu",
+  adminPhone: "+1 (555) 234-5679",
+  academicYear: "2025-2026",
+  timezone: "America/Los_Angeles (UTC-08:00)",
+  logoUrl: "/app_logo.png",
+};

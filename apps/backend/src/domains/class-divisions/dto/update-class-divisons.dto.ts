@@ -1,15 +1,22 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UpdateClassDivisonsDto {
-  @IsNotEmpty()
+  @ApiPropertyOptional({ example: 'Grade 10' })
+  @IsOptional()
   @IsString()
-  gradeLevel: string;
+  @MaxLength(50)
+  gradeLevel?: string;
 
-  @IsNotEmpty()
+  @ApiPropertyOptional({ example: 'A' })
+  @IsOptional()
   @IsString()
-  divisionName: string;
+  @MaxLength(50)
+  divisionName?: string;
 
-  @IsNotEmpty()
+  @ApiPropertyOptional({ example: 'Grade 10 - A' })
+  @IsOptional()
   @IsString()
-  fullName: string;
+  @MaxLength(100)
+  fullName?: string;
 }
